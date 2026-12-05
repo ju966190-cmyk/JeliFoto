@@ -1,0 +1,4260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JeliFoto - Editor Gambar Elastis</title>
+    <style>
+        /* Tema Pink, Putih & Teks Hitam */
+        :root {
+            --bg-main: #FFF0F5;
+            --bg-gradient: linear-gradient(135deg, #FFF0F5 0%, #FCE7F3 100%);
+            --card-bg: #FFFFFF;
+            --card-soft: #FDF2F8;
+            --pink-primary: #F472B6;
+            --pink-bright: #EC4899;
+            --pink-soft: #FBCFE8;
+            --pink-border: #F9A8D4;
+            --text-dark: #111111;
+            --text-muted: #27272A;
+            --shadow-soft: 0 8px 24px rgba(236, 72, 153, 0.12);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Header */
+        header {
+            background: #FFFFFF;
+            border-bottom: 2px solid var(--pink-border);
+            padding: 10px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            box-shadow: 0 2px 10px rgba(244, 114, 182, 0.12);
+            width: 100%;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .header-inner {
+            max-width: 1320px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #F472B6, #FBCFE8);
+            border: 2px solid #111111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 2px 2px 0px #111111;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #111111;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-size: 0.72rem;
+            color: #27272A;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+
+        .brand-sub span:last-child {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #EC4899;
+            display: inline-block;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #111111;
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            box-shadow: 2px 2px 0px #111111;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
+            user-select: none;
+            max-width: 100%;
+            min-width: 0;
+            text-align: center;
+        }
+
+        .btn span {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .btn svg {
+            flex-shrink: 0;
+        }
+
+        .btn:hover {
+            background: var(--card-soft);
+        }
+
+        .btn:active {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 0.5px 0.5px 0px #111111;
+        }
+
+        .btn-pink {
+            background: var(--pink-primary);
+            color: #111111;
+        }
+
+        .btn-pink:hover {
+            background: #F9A8D4;
+        }
+
+        .btn-pink-soft {
+            background: var(--pink-soft);
+            color: #111111;
+        }
+
+        .btn-pink-soft:hover {
+            background: #F9A8D4;
+        }
+
+        .btn-sm {
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Main Layout */
+        main {
+            flex: 1;
+            max-width: 1560px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 14px 16px 24px 16px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 330px);
+            gap: 18px;
+            align-items: start;
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 12px 12px 24px 12px;
+                gap: 16px;
+            }
+        }
+
+        /* Workspace Column */
+        .workspace-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            background: #FFFFFF;
+            padding: 7px;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--pink-border);
+            box-shadow: var(--shadow-soft);
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .mode-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: #111111;
+            background: transparent;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            min-width: 0;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .mode-tab span {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .mode-tab svg {
+            flex-shrink: 0;
+        }
+
+        .mode-tab.active-mode {
+            background: var(--pink-primary);
+            border-color: #111111;
+            box-shadow: 2px 2px 0px #111111;
+        }
+
+        /* Canvas Box */
+        .canvas-card {
+            position: relative;
+            width: 100%;
+            height: clamp(420px, 68vh, 660px);
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            border: 2.5px solid #111111;
+            box-shadow: 4px 4px 0px #F472B6;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        @media (max-width: 640px) {
+            .canvas-card {
+                height: clamp(340px, 56vh, 460px);
+            }
+        }
+
+        .canvas-bg-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(#F9A8D4 1.2px, transparent 1.2px);
+            background-size: 18px 18px;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        #glCanvas, #hudCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #hudCanvas {
+            pointer-events: none;
+        }
+
+        .canvas-top-bar {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            z-index: 10;
+            max-width: calc(100% - 20px);
+        }
+
+        .canvas-top-bar > * {
+            pointer-events: auto;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .fps-pill {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #111111;
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #111111;
+            box-shadow: 2px 2px 0px #F472B6;
+            white-space: nowrap;
+        }
+
+        .hint-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 2px solid #111111;
+            border-radius: var(--radius-md);
+            padding: 7px 10px;
+            font-size: 0.76rem;
+            line-height: 1.3;
+            font-weight: 700;
+            color: #111111;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 8px;
+            box-shadow: 2px 2px 0px #F472B6;
+            pointer-events: none;
+            z-index: 10;
+            max-width: calc(100% - 20px);
+        }
+
+        .hint-bar #hintText {
+            flex: 1 1 160px;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        /* Quick Bar (Preset & Reset) */
+        .quick-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #FFFFFF;
+            padding: 10px 12px;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--pink-border);
+            box-shadow: var(--shadow-soft);
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .preset-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        /* Gallery Card */
+        .gallery-card {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--pink-border);
+            padding: 14px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .gallery-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+            gap: 10px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .gallery-item {
+            position: relative;
+            background: var(--card-soft);
+            border: 2px solid #111111;
+            border-radius: var(--radius-md);
+            padding: 7px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 2px 2px 0px #F472B6;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 78px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1.5px solid var(--pink-border);
+            background: #FFF0F5;
+            display: block;
+        }
+
+        .gallery-item-name {
+            font-size: 0.76rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: #111111;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .gallery-share-btn {
+            width: 100%;
+            padding: 5px 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            border-radius: 8px;
+            background: var(--pink-primary);
+            color: #111111;
+            border: 1.5px solid #111111;
+            box-shadow: 1px 1px 0px #111111;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            line-height: 1.15;
+        }
+
+        .gallery-share-btn:hover {
+            background: #F9A8D4;
+        }
+
+        .slot-save-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .slot-name-input {
+            flex: 1 1 150px;
+            min-width: 0;
+            padding: 7px 10px;
+            border-radius: var(--radius-sm);
+            border: 2px solid #111111;
+            background: var(--card-soft);
+            color: #111111;
+            font-size: 0.78rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .slot-name-input:focus {
+            background: #FFFFFF;
+            box-shadow: 2px 2px 0px #F472B6;
+        }
+
+        .gallery-del-btn {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 1.5px solid #111111;
+            color: #111111;
+            font-size: 0.85rem;
+            font-weight: 900;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 1px 1px 0px #111111;
+        }
+
+        .gallery-del-btn:hover {
+            background: #FBCFE8;
+        }
+
+        /* Sidebar Column & Cards */
+        .sidebar-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .card {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--pink-border);
+            padding: 15px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .card.highlight-card {
+            border: 2.5px solid #111111;
+            box-shadow: 4px 4px 0px #F472B6;
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+            padding-bottom: 4px;
+            border-bottom: 1.5px dashed var(--pink-soft);
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: #111111;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .card-title span {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .card-title svg {
+            flex-shrink: 0;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--card-soft);
+            border: 1.5px solid var(--pink-border);
+            color: #111111;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .badge.active {
+            background: var(--pink-primary);
+            border-color: #111111;
+        }
+
+        .seg-group {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .seg-group.three {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .mesh-grid-group {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        @media (max-width: 380px) {
+            .mesh-grid-group {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .mask-actions-group {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        @media (min-width: 480px) {
+            .mask-actions-group {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        .seg-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 8px 6px;
+            border-radius: var(--radius-sm);
+            background: var(--card-soft);
+            border: 1.5px solid var(--pink-border);
+            font-size: 0.74rem;
+            line-height: 1.25;
+            font-weight: 700;
+            color: #111111;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            min-width: 0;
+            max-width: 100%;
+            text-align: center;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .seg-btn span {
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .seg-btn svg {
+            flex-shrink: 0;
+        }
+
+        .seg-btn.row {
+            flex-direction: row;
+            gap: 5px;
+            padding: 8px 7px;
+        }
+
+        .seg-btn.active {
+            background: var(--pink-soft);
+            border: 2px solid #111111;
+            box-shadow: 1.5px 1.5px 0px #111111;
+        }
+
+        /* Sliders */
+        .control-row {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+            max-width: 100%;
+            padding-top: 2px;
+        }
+
+        .control-label {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px 8px;
+            font-size: 0.79rem;
+            line-height: 1.3;
+            font-weight: 700;
+            color: #111111;
+            min-width: 0;
+        }
+
+        .control-label span:first-child {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .control-label span:last-child {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: var(--pink-soft);
+            border: 1.5px solid #111111;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--pink-primary);
+            border: 2px solid #111111;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--pink-primary);
+            border: 2px solid #111111;
+            cursor: pointer;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.8rem;
+            line-height: 1.25;
+            font-weight: 700;
+            color: #111111;
+            padding: 4px 0;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .toggle-row span {
+            min-width: 0;
+            flex: 1 1 auto;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            accent-color: #EC4899;
+            cursor: pointer;
+        }
+
+        /* Toast Notification */
+        #toastBox {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #FFFFFF;
+            color: #111111;
+            border: 2px solid #111111;
+            box-shadow: 3px 3px 0px #F472B6;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 100;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        #toastBox.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Full Screen Studio Mode (Fitur #5) */
+        body.studio-fullscreen header,
+        body.studio-fullscreen .sidebar-col,
+        body.studio-fullscreen .gallery-card,
+        body.studio-fullscreen .quick-bar {
+            display: none !important;
+        }
+
+        body.studio-fullscreen main {
+            max-width: 100%;
+            grid-template-columns: 1fr;
+            height: 100vh;
+            padding: 8px 12px;
+        }
+
+        body.studio-fullscreen .workspace-col {
+            height: calc(100vh - 16px);
+        }
+
+        body.studio-fullscreen .canvas-card {
+            flex: 1;
+            height: auto;
+        }
+
+        /* Manual 90-Degree Screen Rotation Mode (Putar UI 90° agar HP Potret menjadi Layar Lebar) */
+        html.rotate-90-active,
+        html.rotate-90-active body {
+            overflow: hidden !important;
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.rotate-90 {
+            position: fixed;
+            top: 0;
+            left: 100vw;
+            width: 100dvh !important;
+            max-width: 100dvh !important;
+            height: 100vw !important;
+            min-height: 0 !important;
+            transform: rotate(90deg);
+            transform-origin: top left;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            -webkit-overflow-scrolling: touch;
+            touch-action: auto;
+            box-sizing: border-box;
+        }
+
+        body.rotate-90 .zoom-floating-bar {
+            top: 52px !important;
+            right: 8px !important;
+            transform: none !important;
+        }
+
+        body.rotate-90 header {
+            position: relative;
+            z-index: 40;
+            padding: 6px 10px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        body.rotate-90 .header-inner {
+            gap: 6px;
+        }
+
+        body.rotate-90 .btn {
+            padding: 6px 9px;
+            font-size: 0.75rem;
+        }
+
+        body.rotate-90 main {
+            grid-template-columns: minmax(0, 1fr) minmax(0, clamp(210px, 35%, 290px)) !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            gap: 8px;
+            padding: 8px 10px 32px 10px;
+        }
+
+        body.rotate-90 .mesh-grid-group {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+
+        body.rotate-90 .mask-actions-group {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        }
+
+        body.rotate-90 .canvas-card {
+            height: clamp(200px, 60vw, 480px);
+        }
+
+        body.rotate-90 .hint-bar {
+            padding: 6px 10px;
+            font-size: 0.74rem;
+            gap: 6px;
+        }
+
+        body.rotate-90.studio-fullscreen main {
+            grid-template-columns: minmax(0, 1fr) !important;
+            height: 100vw;
+            padding: 6px 10px;
+        }
+
+        body.rotate-90.studio-fullscreen .workspace-col {
+            height: calc(100vw - 12px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3c-4.5 0-8 3-8 7.5 0 3.5 2 6.5 2 9.5h12c0-3 2-6 2-9.5C20 6 16.5 3 12 3z"/>
+                        <path d="M9 11c.5 1 1.5 1.5 3 1.5s2.5-.5 3-1.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">JeliFoto</div>
+                    <div class="brand-sub">
+                        <span class="status-dot"></span>
+                        <span id="saveStatusText">Siap digunakan offline</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <input type="file" id="fileInput" accept="image/*,.jelifoto,.json" class="hidden">
+                <button id="btnUpload" class="btn btn-pink" title="Unggah foto, gambar, atau file bagikan gambar (.jelifoto) dari perangkat lain">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Unggah Gambar</span>
+                </button>
+                <button id="btnPaste" class="btn btn-pink-soft" title="Tempel gambar hasil salin (Ctrl+V)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                    <span>Tempel (Ctrl+V)</span>
+                </button>
+                <button id="btnToggleSound" class="btn" title="Aktifkan atau matikan efek suara">
+                    <svg id="iconSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <svg id="iconSoundOff" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                    <span id="textToggleSound">Suara: Aktif</span>
+                </button>
+                <button id="btnToggleOrientation" class="btn btn-pink-soft" title="Putar seluruh tampilan aplikasi 90 derajat agar HP potret menjadi layar lebar">
+                    <svg id="iconOrientHoriz" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><polyline points="16 2 19 5 16 8"/></svg>
+                    <svg id="iconOrientVert" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><polyline points="2 8 5 5 8 8"/></svg>
+                    <span id="textToggleOrientation">Putar Layar 90°</span>
+                </button>
+                <button id="btnRecordApp" class="btn" title="Rekam seluruh layar halaman aplikasi beserta suaranya">
+                    <span id="recDot" style="width:10px;height:10px;border-radius:50%;background:#E11D48;display:inline-block;border:1.5px solid #111111;"></span>
+                    <span id="textRecordApp">Rekam Layar App</span>
+                </button>
+                <button id="btnSaveOffline" class="btn" title="Unduh file aplikasi mandiri beserta gambar Anda">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span>Simpan Offline</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main>
+        <!-- Left Column: Canvas & Quick Controls -->
+        <section class="workspace-col">
+            <!-- Mode Switcher -->
+            <div class="mode-tabs" role="tablist">
+                <button id="tabPlayMode" type="button" class="mode-tab active-mode" role="tab" aria-selected="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                    <span>Alat Jeli (Mainkan)</span>
+                </button>
+                <button id="tabBrushMode" type="button" class="mode-tab" role="tab" aria-selected="false">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+                    <span>Kuas Area Jeli</span>
+                </button>
+            </div>
+
+            <!-- Alat Interaksi Jeli (Tarik, Pukul, Penggetar, Cambuk, Cubit, Kembung) -->
+            <div id="playToolsBar" class="mode-tabs" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <button type="button" class="seg-btn row play-tool-btn active" data-tool="pull" title="Tarik dan lepaskan bagian jeli">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                    <span>Tarik</span>
+                </button>
+                <button type="button" class="seg-btn row play-tool-btn" data-tool="slap" title="Klik atau tepuk untuk memukul jeli">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+                    <span>Pukul</span>
+                </button>
+                <button type="button" class="seg-btn row play-tool-btn" data-tool="vibrate" title="Tahan untuk menggetarkan area jeli">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8v8"/><path d="M6 5v14"/><path d="M18 5v14"/><path d="M22 8v8"/><rect x="10" y="4" width="4" height="16" rx="1"/></svg>
+                    <span>Penggetar</span>
+                </button>
+                <button type="button" class="seg-btn row play-tool-btn" data-tool="whip" title="Ayunkan kursor cepat untuk melecut jeli">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L14 10"/><path d="M14 10c3-3 7-2 6 2s-5 4-3 7"/></svg>
+                    <span>Cambuk</span>
+                </button>
+                <button type="button" class="seg-btn row play-tool-btn" data-tool="pinch" title="Tekan & tahan untuk mencubit jeli mengecil ke dalam">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    <span>Cubit</span>
+                </button>
+                <button type="button" class="seg-btn row play-tool-btn" data-tool="bulge" title="Tekan & tahan untuk meniup jeli mengembung membesar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    <span>Kembung</span>
+                </button>
+            </div>
+
+            <!-- Pengaturan Cepat Alat Penggetar (Muncul otomatis saat Alat Penggetar aktif) -->
+            <div id="vibratorQuickBar" class="hidden" style="background: #FFFFFF; border: 2px solid #111111; border-radius: 14px; padding: 9px 11px; box-shadow: 2px 2px 0px #F472B6; display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%;">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; font-size: 0.78rem; font-weight: 800; min-width: 0;">
+                    <span style="min-width: 0; overflow-wrap: anywhere;">Atur Kekuatan Getaran:</span>
+                    <span id="valQuickVibrate" style="background: #FBCFE8; border: 1.5px solid #111111; padding: 2px 8px; border-radius: 999px; white-space: nowrap;">Lembut (35%)</span>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0;">
+                    <input type="range" id="sliderQuickVibrate" min="10" max="100" value="35" style="flex: 1 1 120px; min-width: 0;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%;">
+                        <button type="button" class="btn btn-sm btn-pink-soft quick-vibe-preset" data-val="20">Halus</button>
+                        <button type="button" class="btn btn-sm btn-pink-soft quick-vibe-preset" data-val="55">Sedang</button>
+                        <button type="button" class="btn btn-sm btn-pink-soft quick-vibe-preset" data-val="90">Kuat</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Canvas Container -->
+            <div id="canvasContainer" class="canvas-card">
+                <div class="canvas-bg-pattern"></div>
+                <canvas id="glCanvas"></canvas>
+                <canvas id="hudCanvas"></canvas>
+
+                <!-- Top Floating Bar -->
+                <div class="canvas-top-bar">
+                    <button id="btnQuickToggleOverlay" class="btn btn-sm btn-pink-soft" title="Sembunyikan atau munculkan warna area kuas" aria-label="Sembunyikan atau munculkan warna area kuas" style="padding: 7px 9px;">
+                        <svg id="iconEyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg id="iconEyeClosed" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button id="btnToggleFullscreen" class="btn btn-sm btn-pink" title="Buka atau tutup Mode Layar Penuh (Studio)">
+                            <svg id="iconFsEnter" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                            <svg id="iconFsExit" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                            <span id="textToggleFullscreen">Layar Penuh</span>
+                        </button>
+                        <div id="fpsBadge" class="fps-pill">60 FPS • GPU</div>
+                    </div>
+                </div>
+
+                <!-- Side Floating Zoom Bar (Di sisi kanan ruang kosong agar tidak menutupi gambar vertikal) -->
+                <div class="zoom-floating-bar" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 4px; background: rgba(255,255,255,0.94); border: 2px solid #111111; border-radius: 14px; padding: 5px 4px; box-shadow: 2px 2px 0px #F472B6;">
+                    <button id="btnZoomIn" type="button" class="btn btn-sm" style="width: 38px; height: 34px; padding: 0; border-width: 1.5px; box-shadow: none; font-size: 1rem;" title="Perbesar Tampilan (+)">+</button>
+                    <button id="btnZoomReset" type="button" class="btn btn-sm btn-pink-soft" style="width: 38px; height: 28px; padding: 0; border-width: 1.5px; box-shadow: none; font-size: 0.68rem;" title="Reset Zoom ke 100%">100%</button>
+                    <button id="btnZoomOut" type="button" class="btn btn-sm" style="width: 38px; height: 34px; padding: 0; border-width: 1.5px; box-shadow: none; font-size: 1rem;" title="Perkecil Tampilan (-)">−</button>
+                </div>
+
+                <!-- Bottom Hint Bar -->
+                <div class="hint-bar">
+                    <span id="hintText">Alat Tarik: Klik & tarik area kuas jeli lalu lepaskan agar membal!</span>
+                    <button id="btnShake" class="btn btn-sm btn-pink" style="pointer-events: auto; flex-shrink: 0;">
+                        Goyangkan Jeli!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preset & Reset Bar -->
+            <div class="quick-bar">
+                <div class="preset-group">
+                    <button class="btn btn-sm btn-pink-soft preset-btn" data-preset="pudding">Puding Stroberi</button>
+                    <button class="btn btn-sm btn-pink-soft preset-btn" data-preset="donut">Donat Pink</button>
+                    <button class="btn btn-sm btn-pink-soft preset-btn" data-preset="mochi">Mochi Kenyal</button>
+                </div>
+                <button id="btnResetPose" class="btn btn-sm">Pulihkan Bentuk</button>
+            </div>
+
+            <!-- Galeri Slot Proyek Tersimpan (Fitur #5) -->
+            <div class="gallery-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>Simpan &amp; Bagikan Gambar Jeli</span>
+                    </div>
+                </div>
+                <div class="slot-save-bar">
+                    <input type="text" id="inputSlotName" class="slot-name-input" maxlength="32" placeholder="Beri nama gambar (contoh: Puding Kenyal)...">
+                    <button id="btnSaveSlot" type="button" class="btn btn-sm btn-pink">+ Simpan Gambar</button>
+                </div>
+                <div id="galleryList" class="gallery-list"></div>
+            </div>
+        </section>
+
+        <!-- Right Column: Controls Sidebar -->
+        <aside class="sidebar-col">
+            <!-- Brush Controls Card -->
+            <div id="brushCard" class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg>
+                        <span>Pengaturan Kuas Jeli</span>
+                    </div>
+                    <span id="brushStatusBadge" class="badge">Siaga</span>
+                </div>
+
+                <!-- Brush Action -->
+                <div class="seg-group">
+                    <button id="btnModeAdd" type="button" class="seg-btn row active">
+                        <span>+ Tambah Jeli</span>
+                    </button>
+                    <button id="btnModeLock" type="button" class="seg-btn row">
+                        <span>- Hapus / Kunci</span>
+                    </button>
+                </div>
+
+                <!-- Brush Shape -->
+                <div class="control-row">
+                    <div class="control-label"><span>Bentuk Kuas</span></div>
+                    <div class="seg-group three">
+                        <button type="button" class="seg-btn shape-btn active" data-shape="circle">Bulat Halus</button>
+                        <button type="button" class="seg-btn shape-btn" data-shape="line">Garis Lurus</button>
+                        <button type="button" class="seg-btn shape-btn" data-shape="box">Kotak</button>
+                    </div>
+                </div>
+
+                <!-- Brush Size -->
+                <div class="control-row">
+                    <div class="control-label">
+                        <span>Ukuran Kuas</span>
+                        <span id="valBrushSize">26 px</span>
+                    </div>
+                    <input type="range" id="sliderBrushSize" min="8" max="80" value="26">
+                </div>
+
+                <!-- Brush Feather -->
+                <div class="control-row">
+                    <div class="control-label">
+                        <span>Kehalusan Tepi</span>
+                        <span id="valBrushFeather">50%</span>
+                    </div>
+                    <input type="range" id="sliderBrushFeather" min="0" max="100" value="50">
+                </div>
+
+                <!-- Quick Mask Actions -->
+                <div class="seg-group mask-actions-group">
+                    <button id="btnUndoMask" class="btn btn-sm" title="Batalkan sapuan kuas terakhir">Undo</button>
+                    <button id="btnFillAll" class="btn btn-sm btn-pink-soft">Jeli Semua</button>
+                    <button id="btnClearAll" class="btn btn-sm">Kunci Semua</button>
+                    <button id="btnSideToggleOverlay" class="btn btn-sm btn-pink-soft" title="Sembunyikan atau munculkan warna area kuas" aria-label="Sembunyikan atau munculkan warna area kuas">
+                        <svg id="iconSideEyeOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg id="iconSideEyeClosed" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Physics & Stretch Limits Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Fisika Pegas & Batas Tarikan</span>
+                    </div>
+                </div>
+
+                <!-- Max Stretch Limit (10 - 52 px) -->
+                <div class="control-row">
+                    <div class="control-label">
+                        <span>Batas Jarak Tarikan (10–52 px)</span>
+                        <span id="valMaxStretch">32 px</span>
+                    </div>
+                    <input type="range" id="sliderMaxStretch" min="10" max="52" value="32">
+                </div>
+
+                <label class="toggle-row">
+                    <span>Kunci Batas Tarikan (Anti Sobek)</span>
+                    <input type="checkbox" id="toggleLimitStretch" checked>
+                </label>
+
+                <div class="control-row">
+                    <div class="control-label">
+                        <span>Kekenyalan Pegas</span>
+                        <span id="valStiffness">Sedang</span>
+                    </div>
+                    <input type="range" id="sliderStiffness" min="3" max="16" value="8">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">
+                        <span>Kekuatan Alat Penggetar</span>
+                        <span id="valVibrateStrength">Lembut (35%)</span>
+                    </div>
+                    <input type="range" id="sliderVibrateStrength" min="10" max="100" value="35">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label">
+                        <span>Lama Membal (Pantulan)</span>
+                        <span id="valDamping">93%</span>
+                    </div>
+                    <input type="range" id="sliderDamping" min="85" max="97" value="93">
+                </div>
+
+                <div class="control-row">
+                    <div class="control-label"><span>Resolusi Jaring (Mesh)</span></div>
+                    <div class="seg-group mesh-grid-group">
+                        <button type="button" class="seg-btn grid-btn" data-grid="24">24×24</button>
+                        <button type="button" class="seg-btn grid-btn active" data-grid="36">36×36</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="48">48×48</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="70">70×70</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="100">100×100</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="130">130×130</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="170">170×170</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="200">200×200</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="240" style="border-color: #EC4899;">240×240 ⚠</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="310" style="border-color: #EC4899;">310×310 ⚠</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="350" style="border-color: #EC4899;">350×350 ⚠</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="400" style="border-color: #EC4899;">400×400 ⚠</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="450" style="border-color: #EC4899;">450×450 ⚠</button>
+                        <button type="button" class="seg-btn grid-btn" data-grid="500" style="border-color: #EC4899;">500×500 ⚠</button>
+                    </div>
+                    <div id="meshPerfNotice" style="font-size: 0.72rem; color: #27272A; margin-top: 2px;">
+                        Resolusi &gt; 200×200 memicu peringatan beban tinggi &amp; turun otomatis ke standar (48×48) jika terdeteksi lag.
+                    </div>
+                </div>
+
+                <label class="toggle-row">
+                    <span>Tampilkan Line Mesh Kuas</span>
+                    <input type="checkbox" id="toggleShowMesh">
+                </label>
+
+                <label class="toggle-row">
+                    <span>Aktifkan Efek Suara Interaktif</span>
+                    <input type="checkbox" id="toggleSoundEffects" checked>
+                </label>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Toast -->
+    <div id="toastBox" role="status" aria-live="polite"></div>
+
+    <!-- Embedded State for Standalone Offline Export -->
+    <script id="embeddedStateData" type="application/json">null</script>
+
+    <script>
+        (function () {
+            "use strict";
+
+            // --- DOM Elements ---
+            const container = document.getElementById("canvasContainer");
+            const glCanvas = document.getElementById("glCanvas");
+            const hudCanvas = document.getElementById("hudCanvas");
+            const hudCtx = hudCanvas.getContext("2d");
+
+            const tabPlayMode = document.getElementById("tabPlayMode");
+            const tabBrushMode = document.getElementById("tabBrushMode");
+            const brushCard = document.getElementById("brushCard");
+            const brushStatusBadge = document.getElementById("brushStatusBadge");
+            const hintText = document.getElementById("hintText");
+            const fpsBadge = document.getElementById("fpsBadge");
+            const saveStatusText = document.getElementById("saveStatusText");
+            const toastBox = document.getElementById("toastBox");
+
+            // --- App State ---
+            const state = {
+                mode: "play",          // "play" | "brush"
+                playTool: "pull",      // "pull" | "slap" | "vibrate" | "whip" | "pinch" | "bulge"
+                soundEnabled: true,
+                brushAction: "add",    // "add" | "lock"
+                brushShape: "circle",  // "circle" | "line" | "box"
+                brushSize: 26,
+                brushFeather: 0.5,     // 0.0 - 1.0
+                gridSize: 36,          // 24 | 36 | 48
+                stiffness: 0.08,
+                damping: 0.93,
+                vibrateStrength: 0.35, // 0.10 - 1.00
+                pullRadius: 85,
+                maxStretch: 32,
+                limitStretch: true,
+                showOverlay: true,
+                showMesh: false,
+                presetName: "pudding",
+                isCustomImage: false,
+
+                isPointerDown: false,
+                pointerX: -200,
+                pointerY: -200,
+                lastPointerX: 0,
+                lastPointerY: 0,
+                lineStartX: 0,
+                lineStartY: 0,
+                grabbedIndices: [],
+                grabbedWeights: [],
+                slapRipple: null,
+                whipTrail: [],
+                vibratePhase: 0,
+                pinchBulgePulse: 0,
+                zoom: 1,
+                panX: 0,
+                panY: 0,
+                isPanning: false,
+                panStartX: 0,
+                panStartY: 0,
+                pinchStartDist: 0,
+                pinchStartZoom: 1,
+                pinchMidX: 0,
+                pinchMidY: 0,
+                imageRect: { x: 0, y: 0, w: 400, h: 400 },
+                isSleeping: false,
+                dirtyRender: true
+            };
+
+            // Riwayat Undo untuk Kuas Area Jeli (maksimal 15 langkah)
+            const maskHistory = [];
+            function pushMaskHistory() {
+                try {
+                    const snap = maskCtx.getImageData(0, 0, MASK_RES, MASK_RES);
+                    maskHistory.push(snap);
+                    if (maskHistory.length > 15) maskHistory.shift();
+                } catch (_) {}
+            }
+
+            function undoMaskHistory() {
+                if (maskHistory.length === 0) {
+                    showToast("Tidak ada perubahan kuas untuk dibatalkan.");
+                    return;
+                }
+                const prev = maskHistory.pop();
+                maskCtx.putImageData(prev, 0, 0);
+                syncMaskToNodes();
+                scheduleAutoSave();
+                showToast("Sapuan kuas terakhir dibatalkan (Undo).");
+            }
+
+            // --- Web Audio API Synthesizer (Tanpa URL Eksternal) ---
+            let audioCtx = null;
+            let audioDestNode = null;
+            let vibeOsc = null;
+            let vibeGain = null;
+
+            function ensureAudioContext() {
+                if (!state.soundEnabled) return null;
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return null;
+                    audioCtx = new Ctx();
+                    try {
+                        audioDestNode = audioCtx.createMediaStreamDestination();
+                    } catch (_) {}
+                }
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume().catch(() => {});
+                }
+                return audioCtx;
+            }
+
+            function connectToMaster(node) {
+                if (!audioCtx) return;
+                node.connect(audioCtx.destination);
+                if (audioDestNode) {
+                    try { node.connect(audioDestNode); } catch (_) {}
+                }
+            }
+
+            function playJellyBoing(intensity) {
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const amp = Math.min(0.28, Math.max(0.05, (intensity || 0.6) * 0.22));
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(160 + Math.random() * 50, now);
+                osc.frequency.exponentialRampToValueAtTime(340, now + 0.08);
+                osc.frequency.exponentialRampToValueAtTime(125, now + 0.34);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(amp, now + 0.025);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+
+                osc.connect(gain);
+                connectToMaster(gain);
+                osc.start(now);
+                osc.stop(now + 0.38);
+            }
+
+            function playSlapSound() {
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(65, now + 0.14);
+
+                gain.gain.setValueAtTime(0.32, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                connectToMaster(gain);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            }
+
+            function playWhipSound() {
+                const ctx = ensureAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(320, now);
+                osc.frequency.exponentialRampToValueAtTime(1250, now + 0.09);
+                osc.frequency.exponentialRampToValueAtTime(210, now + 0.18);
+
+                gain.gain.setValueAtTime(0.01, now);
+                gain.gain.linearRampToValueAtTime(0.18, now + 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+                osc.connect(gain);
+                connectToMaster(gain);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+
+            function startVibratorSound() {
+                const ctx = ensureAudioContext();
+                if (!ctx || vibeOsc) return;
+                vibeOsc = ctx.createOscillator();
+                vibeGain = ctx.createGain();
+                vibeOsc.type = "sine";
+                vibeOsc.frequency.value = 52 + state.vibrateStrength * 45;
+                vibeGain.gain.value = 0.04 + state.vibrateStrength * 0.08;
+                vibeOsc.connect(vibeGain);
+                connectToMaster(vibeGain);
+                vibeOsc.start();
+            }
+
+            function stopVibratorSound() {
+                if (vibeOsc) {
+                    try { vibeOsc.stop(); vibeOsc.disconnect(); } catch (_) {}
+                    vibeOsc = null;
+                }
+                if (vibeGain) {
+                    try { vibeGain.disconnect(); } catch (_) {}
+                    vibeGain = null;
+                }
+            }
+
+            // --- Mask Canvas (512x512) untuk Area Kuas Jeli ---
+            const MASK_RES = 512;
+            const maskCanvas = document.createElement("canvas");
+            maskCanvas.width = MASK_RES;
+            maskCanvas.height = MASK_RES;
+            const maskCtx = maskCanvas.getContext("2d", { willReadFrequently: true });
+
+            // --- Mesh Physics Arrays ---
+            let cols = 37;
+            let rows = 37;
+            let nodeCount = cols * rows;
+            let origX = new Float32Array(nodeCount);
+            let origY = new Float32Array(nodeCount);
+            let posX = new Float32Array(nodeCount);
+            let posY = new Float32Array(nodeCount);
+            let velX = new Float32Array(nodeCount);
+            let velY = new Float32Array(nodeCount);
+            let uvX = new Float32Array(nodeCount);
+            let uvY = new Float32Array(nodeCount);
+            let elasticityArr = new Float32Array(nodeCount);
+            let regionIdArr = new Int32Array(nodeCount);
+            let elasticIndices = [];
+            let transformedPosBuffer = new Float32Array(nodeCount * 2);
+
+            let springA = new Int32Array(0);
+            let springB = new Int32Array(0);
+            let springRest = new Float32Array(0);
+            let springWeight = new Float32Array(0);
+            let springCount = 0;
+
+            let triIndices = new Uint32Array(0);
+            let indexCount = 0;
+            let uintIndexExt = null;
+
+            // --- WebGL Setup ---
+            let gl = null;
+            let fallbackCtx2D = null;
+            let glProgram = null;
+            let posBuffer = null;
+            let uvBuffer = null;
+            let maskBuffer = null;
+            let indexBuffer = null;
+            let textureObj = null;
+            let uResolutionLoc = null;
+            let uShowOverlayLoc = null;
+            let activeImage = null;
+
+            function initWebGL() {
+                gl = glCanvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true });
+                if (!gl) {
+                    fallbackCtx2D = glCanvas.getContext("2d");
+                    return;
+                }
+                uintIndexExt = gl.getExtension("OES_element_index_uint");
+
+                const vsSource = `
+                    attribute vec2 aPosition;
+                    attribute vec2 aTexCoord;
+                    attribute float aMask;
+                    uniform vec2 uResolution;
+                    varying vec2 vTexCoord;
+                    varying float vMask;
+                    void main() {
+                        vec2 zeroToOne = aPosition / uResolution;
+                        vec2 zeroToTwo = zeroToOne * 2.0;
+                        vec2 clipSpace = zeroToTwo - 1.0;
+                        gl_Position = vec4(clipSpace * vec2(1.0, -1.0), 0.0, 1.0);
+                        vTexCoord = aTexCoord;
+                        vMask = aMask;
+                    }
+                `;
+
+                const fsSource = `
+                    precision mediump float;
+                    uniform sampler2D uImage;
+                    uniform float uShowOverlay;
+                    varying vec2 vTexCoord;
+                    varying float vMask;
+                    void main() {
+                        vec4 texColor = texture2D(uImage, vTexCoord);
+                        if (uShowOverlay > 0.5 && vMask > 0.02) {
+                            vec3 pinkTint = vec3(0.957, 0.447, 0.714);
+                            float alphaTint = clamp(vMask * 0.34, 0.0, 0.38);
+                            texColor.rgb = mix(texColor.rgb, pinkTint, alphaTint);
+                        }
+                        gl_FragColor = texColor;
+                    }
+                `;
+
+                function compileShader(type, src) {
+                    const s = gl.createShader(type);
+                    gl.shaderSource(s, src);
+                    gl.compileShader(s);
+                    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                        gl.deleteShader(s);
+                        return null;
+                    }
+                    return s;
+                }
+
+                const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+                const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+                if (!vs || !fs) {
+                    gl = null;
+                    return;
+                }
+
+                glProgram = gl.createProgram();
+                gl.attachShader(glProgram, vs);
+                gl.attachShader(glProgram, fs);
+                gl.linkProgram(glProgram);
+                if (!gl.getProgramParameter(glProgram, gl.LINK_STATUS)) {
+                    gl = null;
+                    return;
+                }
+
+                posBuffer = gl.createBuffer();
+                uvBuffer = gl.createBuffer();
+                maskBuffer = gl.createBuffer();
+                indexBuffer = gl.createBuffer();
+
+                textureObj = gl.createTexture();
+                gl.bindTexture(gl.TEXTURE_2D, textureObj);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+                uResolutionLoc = gl.getUniformLocation(glProgram, "uResolution");
+                uShowOverlayLoc = gl.getUniformLocation(glProgram, "uShowOverlay");
+            }
+
+            function uploadTexture(sourceEl) {
+                activeImage = sourceEl;
+                if (!gl || !textureObj) return;
+                gl.bindTexture(gl.TEXTURE_2D, textureObj);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceEl);
+                state.dirtyRender = true;
+            }
+
+            function wakePhysics() {
+                state.isSleeping = false;
+                state.dirtyRender = true;
+            }
+
+            function rebuildMesh(preserveDisplacements) {
+                const oldCols = cols;
+                const oldRows = rows;
+                const oldDispX = preserveDisplacements ? new Float32Array(nodeCount) : null;
+                const oldDispY = preserveDisplacements ? new Float32Array(nodeCount) : null;
+                if (preserveDisplacements) {
+                    for (let i = 0; i < nodeCount; i++) {
+                        oldDispX[i] = posX[i] - origX[i];
+                        oldDispY[i] = posY[i] - origY[i];
+                    }
+                }
+
+                cols = state.gridSize + 1;
+                rows = state.gridSize + 1;
+                nodeCount = cols * rows;
+
+                origX = new Float32Array(nodeCount);
+                origY = new Float32Array(nodeCount);
+                posX = new Float32Array(nodeCount);
+                posY = new Float32Array(nodeCount);
+                velX = new Float32Array(nodeCount);
+                velY = new Float32Array(nodeCount);
+                uvX = new Float32Array(nodeCount);
+                uvY = new Float32Array(nodeCount);
+                elasticityArr = new Float32Array(nodeCount);
+                regionIdArr = new Int32Array(nodeCount);
+                transformedPosBuffer = new Float32Array(nodeCount * 2);
+
+                const rx = state.imageRect.x;
+                const ry = state.imageRect.y;
+                const rw = state.imageRect.w;
+                const rh = state.imageRect.h;
+
+                for (let r = 0; r < rows; r++) {
+                    const v = r / (rows - 1);
+                    for (let c = 0; c < cols; c++) {
+                        const u = c / (cols - 1);
+                        const idx = r * cols + c;
+                        const x = rx + u * rw;
+                        const y = ry + v * rh;
+                        origX[idx] = x;
+                        origY[idx] = y;
+                        posX[idx] = x;
+                        posY[idx] = y;
+                        uvX[idx] = u;
+                        uvY[idx] = v;
+
+                        if (preserveDisplacements && oldCols === cols && oldRows === rows) {
+                            posX[idx] += oldDispX[idx];
+                            posY[idx] += oldDispY[idx];
+                        }
+                    }
+                }
+
+                // Triangle indices for WebGL rendering
+                const quadCount = (cols - 1) * (rows - 1);
+                indexCount = quadCount * 6;
+                const useUint32 = !!uintIndexExt && nodeCount > 65535;
+                triIndices = useUint32 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);
+                let ptr = 0;
+                for (let r = 0; r < rows - 1; r++) {
+                    for (let c = 0; c < cols - 1; c++) {
+                        const i0 = r * cols + c;
+                        const i1 = i0 + 1;
+                        const i2 = i0 + cols;
+                        const i3 = i2 + 1;
+                        triIndices[ptr++] = i0;
+                        triIndices[ptr++] = i1;
+                        triIndices[ptr++] = i2;
+                        triIndices[ptr++] = i1;
+                        triIndices[ptr++] = i3;
+                        triIndices[ptr++] = i2;
+                    }
+                }
+
+                if (gl) {
+                    const uvPairs = new Float32Array(nodeCount * 2);
+                    for (let i = 0; i < nodeCount; i++) {
+                        uvPairs[i * 2] = uvX[i];
+                        uvPairs[i * 2 + 1] = uvY[i];
+                    }
+                    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+                    gl.bufferData(gl.ARRAY_BUFFER, uvPairs, gl.STATIC_DRAW);
+                    const aTexCoord = gl.getAttribLocation(glProgram, "aTexCoord");
+                    gl.enableVertexAttribArray(aTexCoord);
+                    gl.vertexAttribPointer(aTexCoord, 2, gl.FLOAT, false, 0, 0);
+
+                    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+                    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, triIndices, gl.STATIC_DRAW);
+                }
+
+                syncMaskToNodes();
+            }
+
+            function syncMaskToNodes() {
+                const imgData = maskCtx.getImageData(0, 0, MASK_RES, MASK_RES).data;
+                const rawArr = new Float32Array(nodeCount);
+
+                for (let r = 0; r < rows; r++) {
+                    const v = r / (rows - 1);
+                    const my = Math.min(MASK_RES - 1, Math.max(0, Math.round(v * (MASK_RES - 1))));
+                    for (let c = 0; c < cols; c++) {
+                        const u = c / (cols - 1);
+                        const mx = Math.min(MASK_RES - 1, Math.max(0, Math.round(u * (MASK_RES - 1))));
+                        const idx = r * cols + c;
+                        const alpha = imgData[(my * MASK_RES + mx) * 4 + 3] / 255;
+                        rawArr[idx] = alpha;
+                    }
+                }
+
+                // 3x3 Gaussian smoothing 2-pass agar tepi kuas 100% melengkung organik tanpa sudut patah
+                const pass1 = new Float32Array(nodeCount);
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const idx = r * cols + c;
+                        let sum = 0;
+                        let wSum = 0;
+                        for (let dr = -1; dr <= 1; dr++) {
+                            const nr = r + dr;
+                            if (nr < 0 || nr >= rows) continue;
+                            for (let dc = -1; dc <= 1; dc++) {
+                                const nc = c + dc;
+                                if (nc < 0 || nc >= cols) continue;
+                                const w = (dr === 0 && dc === 0) ? 4 : (dr === 0 || dc === 0 ? 2 : 1);
+                                sum += rawArr[nr * cols + nc] * w;
+                                wSum += w;
+                            }
+                        }
+                        pass1[idx] = sum / wSum;
+                    }
+                }
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const idx = r * cols + c;
+                        let sum = 0;
+                        let wSum = 0;
+                        for (let dr = -1; dr <= 1; dr++) {
+                            const nr = r + dr;
+                            if (nr < 0 || nr >= rows) continue;
+                            for (let dc = -1; dc <= 1; dc++) {
+                                const nc = c + dc;
+                                if (nc < 0 || nc >= cols) continue;
+                                const w = (dr === 0 && dc === 0) ? 4 : (dr === 0 || dc === 0 ? 2 : 1);
+                                sum += pass1[nr * cols + nc] * w;
+                                wSum += w;
+                            }
+                        }
+                        const smoothed = sum / wSum;
+                        elasticityArr[idx] = smoothed < 0.025 ? 0 : smoothed;
+                        if (elasticityArr[idx] === 0) {
+                            posX[idx] = origX[idx];
+                            posY[idx] = origY[idx];
+                            velX[idx] = 0;
+                            velY[idx] = 0;
+                        }
+                    }
+                }
+
+                // Deteksi pulau area kuas terpisah (Connected Components) agar area terpisah tidak saling menarik
+                regionIdArr.fill(-1);
+                let nextRegion = 0;
+                const queue = new Int32Array(nodeCount);
+                for (let i = 0; i < nodeCount; i++) {
+                    if (elasticityArr[i] > 0.03 && regionIdArr[i] === -1) {
+                        let head = 0;
+                        let tail = 0;
+                        regionIdArr[i] = nextRegion;
+                        queue[tail++] = i;
+                        while (head < tail) {
+                            const curr = queue[head++];
+                            const cr = Math.floor(curr / cols);
+                            const cc = curr % cols;
+                            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                            for (let d = 0; d < 4; d++) {
+                                const nr = cr + dirs[d][0];
+                                const nc = cc + dirs[d][1];
+                                if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                                    const nIdx = nr * cols + nc;
+                                    if (elasticityArr[nIdx] > 0.03 && regionIdArr[nIdx] === -1) {
+                                        regionIdArr[nIdx] = nextRegion;
+                                        queue[tail++] = nIdx;
+                                    }
+                                }
+                            }
+                        }
+                        nextRegion++;
+                    }
+                }
+
+                // Kumpulkan daftar titik aktif + bangun pegas hanya pada jaringan area kuas
+                elasticIndices = [];
+                const sA = [];
+                const sB = [];
+                const sRest = [];
+                const sWeight = [];
+
+                function tryAddSpring(a, b, baseW) {
+                    const ea = elasticityArr[a];
+                    const eb = elasticityArr[b];
+                    if (ea <= 0.02 && eb <= 0.02) return;
+                    if (ea > 0.03 && eb > 0.03 && regionIdArr[a] !== regionIdArr[b]) return;
+                    const dx = origX[b] - origX[a];
+                    const dy = origY[b] - origY[a];
+                    sA.push(a);
+                    sB.push(b);
+                    sRest.push(Math.hypot(dx, dy));
+                    sWeight.push(baseW * Math.max(ea, eb));
+                }
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const idx = r * cols + c;
+                        if (elasticityArr[idx] > 0.02) {
+                            elasticIndices.push(idx);
+                        }
+                        if (c + 1 < cols) tryAddSpring(idx, idx + 1, 1.0);
+                        if (r + 1 < rows) tryAddSpring(idx, idx + cols, 1.0);
+                        if (c + 1 < cols && r + 1 < rows) tryAddSpring(idx, idx + cols + 1, 0.65);
+                        if (c > 0 && r + 1 < rows) tryAddSpring(idx, idx + cols - 1, 0.65);
+                    }
+                }
+
+                springCount = sA.length;
+                springA = new Int32Array(sA);
+                springB = new Int32Array(sB);
+                springRest = new Float32Array(sRest);
+                springWeight = new Float32Array(sWeight);
+
+                if (gl && maskBuffer) {
+                    gl.bindBuffer(gl.ARRAY_BUFFER, maskBuffer);
+                    gl.bufferData(gl.ARRAY_BUFFER, elasticityArr, gl.DYNAMIC_DRAW);
+                    const aMask = gl.getAttribLocation(glProgram, "aMask");
+                    gl.enableVertexAttribArray(aMask);
+                    gl.vertexAttribPointer(aMask, 1, gl.FLOAT, false, 0, 0);
+                }
+
+                state.dirtyRender = true;
+            }
+
+            // --- Soft Hyperbolic Stretch Limiter & Smooth Physics Solver ---
+            function clampNodeDisplacement(idx) {
+                if (!state.limitStretch) return;
+                const el = elasticityArr[idx];
+                const limit = state.maxStretch * Math.max(0.22, el);
+                const dx = posX[idx] - origX[idx];
+                const dy = posY[idx] - origY[idx];
+                const dist = Math.hypot(dx, dy);
+                if (dist > limit * 0.60) {
+                    // Kurva hiperbolik halus (anti patahan mendadak & bebas garis lipatan)
+                    const excess = dist - limit * 0.60;
+                    const softCap = limit * 0.40;
+                    const compressed = limit * 0.60 + (softCap * excess) / (softCap + excess);
+                    const scale = compressed / dist;
+                    posX[idx] = origX[idx] + dx * scale;
+                    posY[idx] = origY[idx] + dy * scale;
+                }
+            }
+
+            let smoothDispBufX = new Float32Array(0);
+            let smoothDispBufY = new Float32Array(0);
+
+            function smoothDisplacementField(passes, strength) {
+                if (elasticIndices.length === 0) return;
+                if (smoothDispBufX.length !== nodeCount) {
+                    smoothDispBufX = new Float32Array(nodeCount);
+                    smoothDispBufY = new Float32Array(nodeCount);
+                }
+                for (let p = 0; p < passes; p++) {
+                    for (let k = 0; k < elasticIndices.length; k++) {
+                        const i = elasticIndices[k];
+                        const r = Math.floor(i / cols);
+                        const c = i % cols;
+                        if (r <= 0 || r >= rows - 1 || c <= 0 || c >= cols - 1) {
+                            smoothDispBufX[i] = posX[i] - origX[i];
+                            smoothDispBufY[i] = posY[i] - origY[i];
+                            continue;
+                        }
+                        const n0 = i - 1, n1 = i + 1, n2 = i - cols, n3 = i + cols;
+                        const d0x = posX[n0] - origX[n0], d0y = posY[n0] - origY[n0];
+                        const d1x = posX[n1] - origX[n1], d1y = posY[n1] - origY[n1];
+                        const d2x = posX[n2] - origX[n2], d2y = posY[n2] - origY[n2];
+                        const d3x = posX[n3] - origX[n3], d3y = posY[n3] - origY[n3];
+                        const avgX = (d0x + d1x + d2x + d3x) * 0.25;
+                        const avgY = (d0y + d1y + d2y + d3y) * 0.25;
+                        const curX = posX[i] - origX[i];
+                        const curY = posY[i] - origY[i];
+                        const w = strength * (0.45 + 0.55 * elasticityArr[i]);
+                        smoothDispBufX[i] = curX + (avgX - curX) * w;
+                        smoothDispBufY[i] = curY + (avgY - curY) * w;
+                    }
+                    for (let k = 0; k < elasticIndices.length; k++) {
+                        const i = elasticIndices[k];
+                        posX[i] = origX[i] + smoothDispBufX[i];
+                        posY[i] = origY[i] + smoothDispBufY[i];
+                    }
+                }
+            }
+
+            function updatePhysics() {
+                if (state.isSleeping && !state.isPointerDown) return;
+
+                const substeps = state.gridSize > 200 ? 4 : (state.gridSize >= 130 ? 6 : (state.gridSize >= 70 ? 5 : 4));
+                const dt = 1 / substeps;
+                const gridRatio = state.gridSize / 36;
+                const kHome = state.stiffness * 0.92;
+                const kSpring = Math.min(0.28, 0.22 * Math.sqrt(Math.min(gridRatio, 3.0)));
+
+                // Efek alat tahan (Penggetar, Cubit, Kembung)
+                if (state.isPointerDown && state.mode === "play") {
+                    if (state.playTool === "vibrate") {
+                        state.vibratePhase += 0.85;
+                        const amp = (1.6 + state.vibrateStrength * 6.5);
+                        const vx = Math.cos(state.vibratePhase) * amp;
+                        const vy = Math.sin(state.vibratePhase * 1.15) * amp;
+                        applyGaussianImpulse(state.pointerX, state.pointerY, vx, vy, state.pullRadius * 0.48);
+                    } else if (state.playTool === "pinch" || state.playTool === "bulge") {
+                        state.pinchBulgePulse += 0.14;
+                        const sign = state.playTool === "pinch" ? -1 : 1;
+                        const radialBoost = 2.6 * Math.max(1, Math.sqrt(gridRatio));
+                        applyRadialPressure(state.pointerX, state.pointerY, sign * radialBoost, state.pullRadius * 1.15);
+                    }
+                }
+
+                const velSmoothBlend = state.gridSize >= 100 ? 0.24 : 0.18;
+
+                for (let step = 0; step < substeps; step++) {
+                    // 1. Gaya pegas struktural & diagonal
+                    for (let s = 0; s < springCount; s++) {
+                        const a = springA[s];
+                        const b = springB[s];
+                        const dx = posX[b] - posX[a];
+                        const dy = posY[b] - posY[a];
+                        const dist = Math.hypot(dx, dy) || 0.0001;
+                        const diff = (dist - springRest[s]) / dist;
+                        const force = diff * kSpring * springWeight[s] * dt;
+                        const fx = dx * force;
+                        const fy = dy * force;
+
+                        const ea = elasticityArr[a];
+                        const eb = elasticityArr[b];
+                        if (ea > 0.02) {
+                            velX[a] += fx * ea;
+                            velY[a] += fy * ea;
+                        }
+                        if (eb > 0.02) {
+                            velX[b] -= fx * eb;
+                            velY[b] -= fy * eb;
+                        }
+                    }
+
+                    // 2. Gaya pemulih ke bentuk asal & integrasi posisi halus
+                    for (let k = 0; k < elasticIndices.length; k++) {
+                        const i = elasticIndices[k];
+                        const el = elasticityArr[i];
+                        const homeForce = kHome * (1.15 - el * 0.35) * dt;
+                        velX[i] += (origX[i] - posX[i]) * homeForce;
+                        velY[i] += (origY[i] - posY[i]) * homeForce;
+
+                        posX[i] += velX[i] * dt;
+                        posY[i] += velY[i] * dt;
+                    }
+
+                    // 3. Difusi kecepatan lembut antar-tetangga agar gelombang mengalir mulus tanpa sudut patah
+                    for (let k = 0; k < elasticIndices.length; k++) {
+                        const i = elasticIndices[k];
+                        const r = Math.floor(i / cols);
+                        const c = i % cols;
+                        if (r <= 0 || r >= rows - 1 || c <= 0 || c >= cols - 1) continue;
+                        const n0 = i - 1, n1 = i + 1, n2 = i - cols, n3 = i + cols;
+                        const avgVelX = (velX[n0] + velX[n1] + velX[n2] + velX[n3]) * 0.25;
+                        const avgVelY = (velY[n0] + velY[n1] + velY[n2] + velY[n3]) * 0.25;
+                        velX[i] += (avgVelX - velX[i]) * velSmoothBlend;
+                        velY[i] += (avgVelY - velY[i]) * velSmoothBlend;
+                    }
+                }
+
+                // 4. Perataan permukaan halus di seluruh grid aktif (termasuk tepian masker)
+                smoothDisplacementField(state.gridSize >= 100 ? 3 : 2, 0.28);
+
+                let maxMotion = 0;
+                const stepDamp = Math.pow(state.damping, 0.35);
+                for (let k = 0; k < elasticIndices.length; k++) {
+                    const i = elasticIndices[k];
+                    velX[i] *= stepDamp;
+                    velY[i] *= stepDamp;
+                    clampNodeDisplacement(i);
+
+                    const motion = Math.abs(velX[i]) + Math.abs(velY[i]) + Math.abs(posX[i] - origX[i]) + Math.abs(posY[i] - origY[i]);
+                    if (motion > maxMotion) maxMotion = motion;
+                }
+
+                if (maxMotion < 0.015 && !state.isPointerDown && !state.slapRipple && state.whipTrail.length === 0) {
+                    for (let k = 0; k < elasticIndices.length; k++) {
+                        const i = elasticIndices[k];
+                        posX[i] = origX[i];
+                        posY[i] = origY[i];
+                        velX[i] = 0;
+                        velY[i] = 0;
+                    }
+                    state.isSleeping = true;
+                }
+                state.dirtyRender = true;
+            }
+
+            function applyGaussianImpulse(cx, cy, impX, impY, radius) {
+                const r2 = radius * radius;
+                for (let k = 0; k < elasticIndices.length; k++) {
+                    const i = elasticIndices[k];
+                    const dx = posX[i] - cx;
+                    const dy = posY[i] - cy;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < r2) {
+                        const w = Math.exp(-d2 / (r2 * 0.42)) * elasticityArr[i];
+                        velX[i] += impX * w;
+                        velY[i] += impY * w;
+                    }
+                }
+                wakePhysics();
+            }
+
+            function applyRadialPressure(cx, cy, strength, radius) {
+                const r2 = radius * radius;
+                for (let k = 0; k < elasticIndices.length; k++) {
+                    const i = elasticIndices[k];
+                    const dx = posX[i] - cx;
+                    const dy = posY[i] - cy;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 > 4 && d2 < r2) {
+                        const dist = Math.sqrt(d2);
+                        const falloff = Math.sin((dist / radius) * Math.PI) * elasticityArr[i];
+                        velX[i] += (dx / dist) * strength * falloff;
+                        velY[i] += (dy / dist) * strength * falloff;
+                    }
+                }
+                wakePhysics();
+            }
+
+            function shakeJelly() {
+                if (elasticIndices.length === 0) {
+                    showToast("Belum ada area kuas jeli! Tandai dulu memakai Kuas Area Jeli.");
+                    return;
+                }
+                const angle = Math.random() * Math.PI * 2;
+                const mag = 11 + Math.random() * 6;
+                const ix = Math.cos(angle) * mag;
+                const iy = Math.sin(angle) * mag;
+                for (let k = 0; k < elasticIndices.length; k++) {
+                    const i = elasticIndices[k];
+                    const wave = 0.75 + 0.35 * Math.sin(origY[i] * 0.03 + origX[i] * 0.02);
+                    velX[i] += ix * elasticityArr[i] * wave;
+                    velY[i] += iy * elasticityArr[i] * wave;
+                }
+                playJellyBoing(0.85);
+                wakePhysics();
+            }
+
+            // --- Render Scene (WebGL + Organic Line Mesh + HUD Tools) ---
+            function drawSmoothNodeRun(ctx, run) {
+                if (!run || run.length < 2) return;
+                ctx.moveTo(posX[run[0]], posY[run[0]]);
+                if (run.length === 2) {
+                    ctx.lineTo(posX[run[1]], posY[run[1]]);
+                    return;
+                }
+                for (let i = 1; i < run.length - 1; i++) {
+                    const idx0 = run[i];
+                    const idx1 = run[i + 1];
+                    const midX = (posX[idx0] + posX[idx1]) * 0.5;
+                    const midY = (posY[idx0] + posY[idx1]) * 0.5;
+                    ctx.quadraticCurveTo(posX[idx0], posY[idx0], midX, midY);
+                }
+                const lastIdx = run[run.length - 1];
+                ctx.lineTo(posX[lastIdx], posY[lastIdx]);
+            }
+
+            function renderScene() {
+                const cw = glCanvas.clientWidth || 600;
+                const ch = glCanvas.clientHeight || 500;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                const canUseWebGL = gl && glProgram && activeImage && (nodeCount <= 65535 || !!uintIndexExt);
+
+                // 1. Render gambar jeli di WebGL dengan dukungan Zoom & Pan (atau Fallback 2D)
+                if (canUseWebGL) {
+                    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+                    gl.clearColor(0, 0, 0, 0);
+                    gl.clear(gl.COLOR_BUFFER_BIT);
+
+                    gl.useProgram(glProgram);
+                    gl.uniform2f(uResolutionLoc, cw, ch);
+                    gl.uniform1f(uShowOverlayLoc, state.showOverlay ? 1.0 : 0.0);
+
+                    if (transformedPosBuffer.length !== nodeCount * 2) {
+                        transformedPosBuffer = new Float32Array(nodeCount * 2);
+                    }
+                    for (let i = 0; i < nodeCount; i++) {
+                        transformedPosBuffer[i * 2] = posX[i] * state.zoom + state.panX;
+                        transformedPosBuffer[i * 2 + 1] = posY[i] * state.zoom + state.panY;
+                    }
+
+                    gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+                    gl.bufferData(gl.ARRAY_BUFFER, transformedPosBuffer, gl.DYNAMIC_DRAW);
+                    const aPosition = gl.getAttribLocation(glProgram, "aPosition");
+                    gl.enableVertexAttribArray(aPosition);
+                    gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0);
+
+                    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuffer);
+                    const aTexCoord = gl.getAttribLocation(glProgram, "aTexCoord");
+                    gl.enableVertexAttribArray(aTexCoord);
+                    gl.vertexAttribPointer(aTexCoord, 2, gl.FLOAT, false, 0, 0);
+
+                    gl.bindBuffer(gl.ARRAY_BUFFER, maskBuffer);
+                    const aMask = gl.getAttribLocation(glProgram, "aMask");
+                    gl.enableVertexAttribArray(aMask);
+                    gl.vertexAttribPointer(aMask, 1, gl.FLOAT, false, 0, 0);
+
+                    gl.activeTexture(gl.TEXTURE0);
+                    gl.bindTexture(gl.TEXTURE_2D, textureObj);
+                    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+                    const indexType = (triIndices instanceof Uint32Array) ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+                    gl.drawElements(gl.TRIANGLES, indexCount, indexType, 0);
+                } else if (activeImage) {
+                    if (!fallbackCtx2D && !gl) {
+                        fallbackCtx2D = glCanvas.getContext("2d");
+                    }
+                    if (fallbackCtx2D) {
+                        fallbackCtx2D.setTransform(dpr, 0, 0, dpr, 0, 0);
+                        fallbackCtx2D.clearRect(0, 0, cw, ch);
+                        fallbackCtx2D.save();
+                        fallbackCtx2D.translate(state.panX, state.panY);
+                        fallbackCtx2D.scale(state.zoom, state.zoom);
+                        const iw = activeImage.naturalWidth || activeImage.width || 512;
+                        const ih = activeImage.naturalHeight || activeImage.height || 512;
+                        const step = Math.max(1, Math.floor((rows - 1) / 36));
+                        for (let r = 0; r < rows - 1; r += step) {
+                            const nr = Math.min(rows - 1, r + step);
+                            for (let c = 0; c < cols - 1; c += step) {
+                                const nc = Math.min(cols - 1, c + step);
+                                const i0 = r * cols + c;
+                                const i1 = r * cols + nc;
+                                const i2 = nr * cols + c;
+                                const sx = uvX[i0] * iw;
+                                const sy = uvY[i0] * ih;
+                                const sw = Math.max(1, (uvX[i1] - uvX[i0]) * iw);
+                                const sh = Math.max(1, (uvY[i2] - uvY[i0]) * ih);
+                                const dw = Math.max(1, posX[i1] - posX[i0]);
+                                const dh = Math.max(1, posY[i2] - posY[i0]);
+                                fallbackCtx2D.drawImage(activeImage, sx, sy, sw, sh, posX[i0], posY[i0], dw, dh);
+                            }
+                        }
+                        if (state.showOverlay) {
+                            fallbackCtx2D.globalAlpha = 0.28;
+                            fallbackCtx2D.drawImage(maskCanvas, state.imageRect.x, state.imageRect.y, state.imageRect.w, state.imageRect.h);
+                            fallbackCtx2D.globalAlpha = 1.0;
+                        }
+                        fallbackCtx2D.restore();
+                    }
+                }
+
+                // 2. Bersihkan HUD Canvas lalu terapkan transformasi Zoom & Pan
+                hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                hudCtx.clearRect(0, 0, cw, ch);
+                hudCtx.save();
+                hudCtx.translate(state.panX, state.panY);
+                hudCtx.scale(state.zoom, state.zoom);
+
+                // Tampilkan Line Mesh Organik yang mengikuti bentuk kuas (melengkung halus tanpa patah-patah)
+                if (state.showMesh) {
+                    const thresh = 0.24;
+                    hudCtx.save();
+                    hudCtx.lineCap = "round";
+                    hudCtx.lineJoin = "round";
+
+                    // 1. Garis jaring dalam melengkung halus di sepanjang baris & kolom area kuas
+                    hudCtx.strokeStyle = "rgba(236, 72, 153, 0.34)";
+                    hudCtx.lineWidth = 0.95;
+                    hudCtx.beginPath();
+
+                    for (let r = 0; r < rows; r++) {
+                        let run = [];
+                        for (let c = 0; c < cols; c++) {
+                            const idx = r * cols + c;
+                            if (elasticityArr[idx] >= thresh) {
+                                run.push(idx);
+                            } else {
+                                if (run.length >= 2) drawSmoothNodeRun(hudCtx, run);
+                                run = [];
+                            }
+                        }
+                        if (run.length >= 2) drawSmoothNodeRun(hudCtx, run);
+                    }
+
+                    for (let c = 0; c < cols; c++) {
+                        let run = [];
+                        for (let r = 0; r < rows; r++) {
+                            const idx = r * cols + c;
+                            if (elasticityArr[idx] >= thresh) {
+                                run.push(idx);
+                            } else {
+                                if (run.length >= 2) drawSmoothNodeRun(hudCtx, run);
+                                run = [];
+                            }
+                        }
+                        if (run.length >= 2) drawSmoothNodeRun(hudCtx, run);
+                    }
+                    hudCtx.stroke();
+
+                    // 2. Kontur tepi mulus (Marching Squares + Chaikin Curve Smoothing) tanpa sudut patah
+                    function interpEdge(i1, i2) {
+                        const v1 = elasticityArr[i1];
+                        const v2 = elasticityArr[i2];
+                        const denom = v2 - v1;
+                        const t = Math.abs(denom) < 0.0001 ? 0.5 : Math.max(0, Math.min(1, (thresh - v1) / denom));
+                        return [
+                            posX[i1] + (posX[i2] - posX[i1]) * t,
+                            posY[i1] + (posY[i2] - posY[i1]) * t
+                        ];
+                    }
+
+                    const rawSegments = [];
+                    for (let r = 0; r < rows - 1; r++) {
+                        for (let c = 0; c < cols - 1; c++) {
+                            const i0 = r * cols + c;
+                            const i1 = i0 + 1;
+                            const i2 = i0 + cols;
+                            const i3 = i2 + 1;
+
+                            const b0 = elasticityArr[i0] >= thresh ? 1 : 0;
+                            const b1 = elasticityArr[i1] >= thresh ? 2 : 0;
+                            const b2 = elasticityArr[i2] >= thresh ? 8 : 0;
+                            const b3 = elasticityArr[i3] >= thresh ? 4 : 0;
+                            const cell = b0 | b1 | b2 | b3;
+                            if (cell === 0 || cell === 15) continue;
+
+                            const pts = [];
+                            if ((b0 !== 0) !== (b1 !== 0)) pts.push(interpEdge(i0, i1));
+                            if ((b1 !== 0) !== (b3 !== 0)) pts.push(interpEdge(i1, i3));
+                            if ((b2 !== 0) !== (b3 !== 0)) pts.push(interpEdge(i2, i3));
+                            if ((b0 !== 0) !== (b2 !== 0)) pts.push(interpEdge(i0, i2));
+
+                            if (pts.length === 2) {
+                                rawSegments.push([pts[0], pts[1]]);
+                            } else if (pts.length === 4) {
+                                rawSegments.push([pts[0], pts[1]]);
+                                rawSegments.push([pts[2], pts[3]]);
+                            }
+                        }
+                    }
+
+                    const usedSeg = new Uint8Array(rawSegments.length);
+                    const eps2 = 0.25;
+                    function samePt(p, q) {
+                        const dx = p[0] - q[0];
+                        const dy = p[1] - q[1];
+                        return (dx * dx + dy * dy) <= eps2;
+                    }
+
+                    hudCtx.strokeStyle = "rgba(17, 17, 17, 0.72)";
+                    hudCtx.lineWidth = 1.45;
+                    hudCtx.beginPath();
+
+                    for (let s = 0; s < rawSegments.length; s++) {
+                        if (usedSeg[s]) continue;
+                        usedSeg[s] = 1;
+                        const poly = [rawSegments[s][0], rawSegments[s][1]];
+
+                        let extended = true;
+                        while (extended) {
+                            extended = false;
+                            const tail = poly[poly.length - 1];
+                            const head = poly[0];
+                            for (let j = 0; j < rawSegments.length; j++) {
+                                if (usedSeg[j]) continue;
+                                const a = rawSegments[j][0];
+                                const b = rawSegments[j][1];
+                                if (samePt(tail, a)) {
+                                    poly.push(b);
+                                    usedSeg[j] = 1;
+                                    extended = true;
+                                    break;
+                                } else if (samePt(tail, b)) {
+                                    poly.push(a);
+                                    usedSeg[j] = 1;
+                                    extended = true;
+                                    break;
+                                } else if (samePt(head, a)) {
+                                    poly.unshift(b);
+                                    usedSeg[j] = 1;
+                                    extended = true;
+                                    break;
+                                } else if (samePt(head, b)) {
+                                    poly.unshift(a);
+                                    usedSeg[j] = 1;
+                                    extended = true;
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (poly.length >= 2) {
+                            const isClosed = poly.length > 3 && samePt(poly[0], poly[poly.length - 1]);
+                            const smoothPoly = [];
+                            const limit = poly.length - 1;
+                            if (!isClosed) smoothPoly.push(poly[0]);
+                            for (let k = 0; k < limit; k++) {
+                                const p0 = poly[k];
+                                const p1 = poly[(k + 1) % poly.length];
+                                smoothPoly.push([p0[0] * 0.75 + p1[0] * 0.25, p0[1] * 0.75 + p1[1] * 0.25]);
+                                smoothPoly.push([p0[0] * 0.25 + p1[0] * 0.75, p0[1] * 0.25 + p1[1] * 0.75]);
+                            }
+                            if (!isClosed) smoothPoly.push(poly[poly.length - 1]);
+
+                            if (smoothPoly.length >= 2) {
+                                hudCtx.moveTo(smoothPoly[0][0], smoothPoly[0][1]);
+                                for (let k = 1; k < smoothPoly.length; k++) {
+                                    hudCtx.lineTo(smoothPoly[k][0], smoothPoly[k][1]);
+                                }
+                                if (isClosed) hudCtx.closePath();
+                            }
+                        }
+                    }
+                    hudCtx.stroke();
+                    hudCtx.restore();
+                }
+
+                // Pratinjau kursor kuas di Mode Kuas Area Jeli
+                if (state.mode === "brush" && state.pointerX > -100) {
+                    hudCtx.save();
+                    hudCtx.strokeStyle = state.brushAction === "add" ? "#EC4899" : "#111111";
+                    hudCtx.fillStyle = state.brushAction === "add" ? "rgba(244, 114, 182, 0.22)" : "rgba(17, 17, 17, 0.12)";
+                    hudCtx.lineWidth = 2;
+
+                    if (state.brushShape === "line" && state.isPointerDown) {
+                        hudCtx.beginPath();
+                        hudCtx.moveTo(state.lineStartX, state.lineStartY);
+                        hudCtx.lineTo(state.pointerX, state.pointerY);
+                        hudCtx.lineCap = "round";
+                        hudCtx.lineWidth = state.brushSize * 2;
+                        hudCtx.strokeStyle = "rgba(244, 114, 182, 0.32)";
+                        hudCtx.stroke();
+                    } else if (state.brushShape === "box") {
+                        const s = state.brushSize * 1.7;
+                        hudCtx.beginPath();
+                        hudCtx.rect(state.pointerX - s * 0.5, state.pointerY - s * 0.5, s, s);
+                        hudCtx.fill();
+                        hudCtx.stroke();
+                    } else {
+                        hudCtx.beginPath();
+                        hudCtx.arc(state.pointerX, state.pointerY, state.brushSize, 0, Math.PI * 2);
+                        hudCtx.fill();
+                        hudCtx.stroke();
+                    }
+                    hudCtx.restore();
+                }
+
+                // Jejak Cambuk (Whip Trail)
+                if (state.whipTrail.length > 1) {
+                    hudCtx.save();
+                    for (let i = 1; i < state.whipTrail.length; i++) {
+                        const p0 = state.whipTrail[i - 1];
+                        const p1 = state.whipTrail[i];
+                        const alpha = i / state.whipTrail.length;
+                        hudCtx.beginPath();
+                        hudCtx.moveTo(p0.x, p0.y);
+                        hudCtx.lineTo(p1.x, p1.y);
+                        hudCtx.strokeStyle = "rgba(236, 72, 153, " + (alpha * 0.85) + ")";
+                        hudCtx.lineWidth = alpha * 7;
+                        hudCtx.lineCap = "round";
+                        hudCtx.stroke();
+                    }
+                    hudCtx.restore();
+                    if (!state.isPointerDown) {
+                        state.whipTrail.shift();
+                    }
+                }
+
+                // Ilustrasi kursor alat interaktif (Pukul, Penggetar, Cambuk, Cubit, Kembung)
+                if (state.mode === "play" && state.pointerX > -100 && state.playTool !== "pull") {
+                    drawToolCursor(hudCtx, state.playTool, state.pointerX, state.pointerY, state.isPointerDown);
+                }
+
+                // Efek visual gelombang pukulan (Slap Ripple)
+                if (state.slapRipple) {
+                    const age = (performance.now() - state.slapRipple.time) / 360;
+                    if (age < 1) {
+                        const ease = 1 - Math.pow(1 - age, 3);
+                        hudCtx.save();
+                        hudCtx.beginPath();
+                        hudCtx.arc(state.slapRipple.x, state.slapRipple.y, 6 + ease * state.pullRadius * 0.45, 0, Math.PI * 2);
+                        hudCtx.strokeStyle = "rgba(236, 72, 153, " + ((1 - age) * 0.85) + ")";
+                        hudCtx.lineWidth = 2.8 * (1 - age);
+                        hudCtx.stroke();
+                        hudCtx.restore();
+                    } else {
+                        state.slapRipple = null;
+                    }
+                }
+
+                hudCtx.restore();
+            }
+
+            // --- Ilustrasi Alat Interaktif di Kanvas ---
+            function drawToolCursor(ctx, tool, x, y, active) {
+                ctx.save();
+                ctx.translate(x, y);
+                if (active) ctx.scale(0.9, 0.9);
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = "#111111";
+
+                if (tool === "slap") {
+                    ctx.fillStyle = "rgba(251, 207, 232, 0.78)";
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-4, 0);
+                    ctx.lineTo(4, 0);
+                    ctx.moveTo(0, -4);
+                    ctx.lineTo(0, 4);
+                    ctx.stroke();
+                } else if (tool === "vibrate") {
+                    const shake = active ? Math.sin(performance.now() * 0.08) * 1.8 : 0;
+                    ctx.translate(shake, 0);
+                    ctx.fillStyle = "rgba(244, 114, 182, 0.85)";
+                    ctx.beginPath();
+                    ctx.roundRect(-4.5, -10, 9, 20, 4.5);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (tool === "whip") {
+                    ctx.fillStyle = "#EC4899";
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (tool === "pinch" || tool === "bulge") {
+                    ctx.fillStyle = "rgba(244, 114, 182, 0.25)";
+                    ctx.beginPath();
+                    ctx.arc(0, 0, tool === "pinch" ? 16 : 24, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // --- Brush Painting Helper ---
+            function paintMaskAt(wx, wy, prevWx, prevWy) {
+                const r = state.imageRect;
+                if (r.w <= 0 || r.h <= 0) return;
+
+                const u1 = (wx - r.x) / r.w;
+                const v1 = (wy - r.y) / r.h;
+                const u0 = typeof prevWx === "number" ? (prevWx - r.x) / r.w : u1;
+                const v0 = typeof prevWy === "number" ? (prevWy - r.y) / r.h : v1;
+
+                const scaleFactor = MASK_RES / Math.max(1, r.w);
+                const radiusMask = Math.max(4, state.brushSize * scaleFactor);
+
+                maskCtx.save();
+                maskCtx.globalCompositeOperation = state.brushAction === "add" ? "source-over" : "destination-out";
+
+                const distPx = Math.hypot((u1 - u0) * MASK_RES, (v1 - v0) * MASK_RES);
+                const steps = Math.max(1, Math.min(48, Math.ceil(distPx / Math.max(3, radiusMask * 0.35))));
+
+                // Buat template kuas sekali per panggilan agar sapuan cepat tetap mulus 60 FPS
+                let stampCanvas = null;
+                if (state.brushShape !== "box") {
+                    const stampSize = Math.ceil(radiusMask * 2 + 2);
+                    const half = stampSize * 0.5;
+                    stampCanvas = document.createElement("canvas");
+                    stampCanvas.width = stampSize;
+                    stampCanvas.height = stampSize;
+                    const sCtx = stampCanvas.getContext("2d");
+                    const innerR = radiusMask * (1 - state.brushFeather * 0.85);
+                    const grad = sCtx.createRadialGradient(half, half, innerR, half, half, radiusMask);
+                    grad.addColorStop(0, "rgba(236, 72, 153, 1)");
+                    grad.addColorStop(1, "rgba(236, 72, 153, 0)");
+                    sCtx.fillStyle = grad;
+                    sCtx.beginPath();
+                    sCtx.arc(half, half, radiusMask, 0, Math.PI * 2);
+                    sCtx.fill();
+                }
+
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const mx = (u0 + (u1 - u0) * t) * MASK_RES;
+                    const my = (v0 + (v1 - v0) * t) * MASK_RES;
+
+                    if (state.brushShape === "box") {
+                        const side = radiusMask * 1.7;
+                        maskCtx.fillStyle = "rgba(236, 72, 153, 1)";
+                        maskCtx.fillRect(mx - side * 0.5, my - side * 0.5, side, side);
+                    } else if (stampCanvas) {
+                        maskCtx.drawImage(stampCanvas, mx - stampCanvas.width * 0.5, my - stampCanvas.height * 0.5);
+                    }
+                }
+                maskCtx.restore();
+                syncMaskToNodes();
+            }
+
+            // --- Pointer Events & Zoom/Pan Controls ---
+            const btnZoomReset = document.getElementById("btnZoomReset");
+
+            function clampPan() {
+                const cw = glCanvas.clientWidth || 600;
+                const ch = glCanvas.clientHeight || 500;
+                if (state.zoom <= 1) {
+                    state.zoom = 1;
+                    state.panX = 0;
+                    state.panY = 0;
+                    return;
+                }
+                const maxPanX = cw * (state.zoom - 1) * 0.85;
+                const maxPanY = ch * (state.zoom - 1) * 0.85;
+                state.panX = Math.max(-maxPanX, Math.min(maxPanX, state.panX));
+                state.panY = Math.max(-maxPanY, Math.min(maxPanY, state.panY));
+            }
+
+            function setZoomAt(newZoom, pivotScreenX, pivotScreenY) {
+                const cw = glCanvas.clientWidth || 600;
+                const ch = glCanvas.clientHeight || 500;
+                const cx = typeof pivotScreenX === "number" ? pivotScreenX : cw * 0.5;
+                const cy = typeof pivotScreenY === "number" ? pivotScreenY : ch * 0.5;
+
+                const clampedZoom = Math.max(1, Math.min(4.0, newZoom));
+                const worldX = (cx - state.panX) / state.zoom;
+                const worldY = (cy - state.panY) / state.zoom;
+
+                state.zoom = clampedZoom;
+                state.panX = cx - worldX * state.zoom;
+                state.panY = cy - worldY * state.zoom;
+                clampPan();
+
+                btnZoomReset.textContent = Math.round(state.zoom * 100) + "%";
+                state.dirtyRender = true;
+            }
+
+            document.getElementById("btnZoomIn").addEventListener("click", () => {
+                setZoomAt(state.zoom + 0.35);
+            });
+            document.getElementById("btnZoomOut").addEventListener("click", () => {
+                setZoomAt(state.zoom - 0.35);
+            });
+            btnZoomReset.addEventListener("click", () => {
+                setZoomAt(1);
+                showToast("Zoom dikembalikan ke 100%");
+            });
+
+            // Zoom dengan roda mouse / touchpad Chromebook
+            glCanvas.addEventListener("wheel", (e) => {
+                e.preventDefault();
+                const rect = glCanvas.getBoundingClientRect();
+                const sx = e.clientX - rect.left;
+                const sy = e.clientY - rect.top;
+                const delta = e.deltaY < 0 ? 0.25 : -0.25;
+                setZoomAt(state.zoom + delta, sx, sy);
+            }, { passive: false });
+
+            function screenToWorld(sx, sy) {
+                return {
+                    x: (sx - state.panX) / state.zoom,
+                    y: (sy - state.panY) / state.zoom
+                };
+            }
+
+            // Konversi koordinat fisik layar ke koordinat lokal kanvas (mendukung rotasi CSS 90 derajat)
+            function clientToCanvasLocal(clientX, clientY) {
+                const rect = glCanvas.getBoundingClientRect();
+                if (isRotated90) {
+                    const cw = glCanvas.clientWidth || rect.height || 1;
+                    const ch = glCanvas.clientHeight || rect.width || 1;
+                    const sx = ((clientY - rect.top) / Math.max(1, rect.height)) * cw;
+                    const sy = ((rect.right - clientX) / Math.max(1, rect.width)) * ch;
+                    return { sx, sy };
+                }
+                return {
+                    sx: clientX - rect.left,
+                    sy: clientY - rect.top
+                };
+            }
+
+            function getPointerPos(e) {
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const local = clientToCanvasLocal(clientX, clientY);
+                return screenToWorld(local.sx, local.sy);
+            }
+
+            function handlePointerStart(x, y) {
+                state.isPointerDown = true;
+                state.pointerX = x;
+                state.pointerY = y;
+                state.lastPointerX = x;
+                state.lastPointerY = y;
+
+                if (state.mode === "brush") {
+                    pushMaskHistory();
+                    state.lineStartX = x;
+                    state.lineStartY = y;
+                    if (state.brushShape !== "line") {
+                        paintMaskAt(x, y);
+                    }
+                    return;
+                }
+
+                // Mode Mainkan (Alat Jeli)
+                if (state.playTool === "pull") {
+                    glCanvas.style.cursor = "grabbing";
+                    state.grabbedIndices = [];
+                    state.grabbedWeights = [];
+                    const r2 = state.pullRadius * state.pullRadius;
+                    let closestIdx = -1;
+                    let closestD2 = r2;
+
+                    for (let k = 0; k < elasticIndices.length; k++) {
+                        const i = elasticIndices[k];
+                        const dx = posX[i] - x;
+                        const dy = posY[i] - y;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 < closestD2) {
+                            closestD2 = d2;
+                            closestIdx = i;
+                        }
+                    }
+
+                    if (closestIdx !== -1) {
+                        const targetReg = regionIdArr[closestIdx];
+                        for (let k = 0; k < elasticIndices.length; k++) {
+                            const i = elasticIndices[k];
+                            if (regionIdArr[i] !== targetReg) continue;
+                            const dx = posX[i] - x;
+                            const dy = posY[i] - y;
+                            const d2 = dx * dx + dy * dy;
+                            if (d2 < r2) {
+                                const w = Math.exp(-d2 / (r2 * 0.45)) * elasticityArr[i];
+                                if (w > 0.04) {
+                                    state.grabbedIndices.push(i);
+                                    state.grabbedWeights.push(w);
+                                }
+                            }
+                        }
+                        wakePhysics();
+                    }
+                } else if (state.playTool === "slap") {
+                    state.slapRipple = { x, y, time: performance.now() };
+                    const angle = (Math.random() - 0.5) * 1.4 - Math.PI * 0.25;
+                    applyGaussianImpulse(x, y, Math.cos(angle) * 16, Math.sin(angle) * 16, state.pullRadius * 0.55);
+                    playSlapSound();
+                } else if (state.playTool === "vibrate") {
+                    startVibratorSound();
+                    wakePhysics();
+                } else if (state.playTool === "whip") {
+                    state.whipTrail = [{ x, y }];
+                } else if (state.playTool === "pinch" || state.playTool === "bulge") {
+                    playJellyBoing(0.45);
+                    wakePhysics();
+                }
+            }
+
+            function handlePointerMove(x, y) {
+                const dx = x - state.pointerX;
+                const dy = y - state.pointerY;
+                state.pointerX = x;
+                state.pointerY = y;
+
+                if (!state.isPointerDown) return;
+
+                if (state.mode === "brush") {
+                    if (state.brushShape !== "line") {
+                        paintMaskAt(x, y, state.lastPointerX, state.lastPointerY);
+                        state.lastPointerX = x;
+                        state.lastPointerY = y;
+                    }
+                    return;
+                }
+
+                if (state.playTool === "pull" && state.grabbedIndices.length > 0) {
+                    const microSteps = Math.max(1, Math.min(6, Math.ceil(Math.hypot(dx, dy) / 6)));
+                    const stepDx = dx / microSteps;
+                    const stepDy = dy / microSteps;
+                    for (let ms = 0; ms < microSteps; ms++) {
+                        for (let g = 0; g < state.grabbedIndices.length; g++) {
+                            const idx = state.grabbedIndices[g];
+                            const w = state.grabbedWeights[g];
+                            posX[idx] += stepDx * w;
+                            posY[idx] += stepDy * w;
+                            velX[idx] = dx * w * 0.50;
+                            velY[idx] = dy * w * 0.50;
+                            clampNodeDisplacement(idx);
+                        }
+                    }
+                    smoothDisplacementField(1, 0.24);
+                    wakePhysics();
+                } else if (state.playTool === "whip") {
+                    state.whipTrail.push({ x, y });
+                    if (state.whipTrail.length > 14) state.whipTrail.shift();
+                    const speed = Math.hypot(dx, dy);
+                    if (speed > 2) {
+                        applyGaussianImpulse(x, y, dx * 1.55, dy * 1.55, state.pullRadius * 0.85);
+                        if (speed > 18) playWhipSound();
+                    }
+                } else if (state.playTool === "vibrate" || state.playTool === "pinch" || state.playTool === "bulge") {
+                    wakePhysics();
+                }
+            }
+
+            function handlePointerEnd() {
+                if (!state.isPointerDown) return;
+
+                if (state.mode === "brush") {
+                    if (state.brushShape === "line") {
+                        paintMaskAt(state.pointerX, state.pointerY, state.lineStartX, state.lineStartY);
+                    }
+                    scheduleAutoSave();
+                } else if (state.mode === "play") {
+                    if (state.playTool === "pull") {
+                        glCanvas.style.cursor = "grab";
+                        if (state.grabbedIndices.length > 0) {
+                            playJellyBoing(0.65);
+                        }
+                        state.grabbedIndices = [];
+                        state.grabbedWeights = [];
+                    } else if (state.playTool === "vibrate") {
+                        stopVibratorSound();
+                    }
+                }
+
+                state.isPointerDown = false;
+                wakePhysics();
+            }
+
+            glCanvas.addEventListener("mousedown", (e) => {
+                // Klik tengah (middle click) atau Alt+Klik untuk menggeser kanvas saat zoom
+                if (e.button === 1 || (e.button === 0 && e.altKey && state.zoom > 1)) {
+                    e.preventDefault();
+                    const local = clientToCanvasLocal(e.clientX, e.clientY);
+                    state.isPanning = true;
+                    state.panStartX = local.sx - state.panX;
+                    state.panStartY = local.sy - state.panY;
+                    return;
+                }
+                if (e.button !== 0) return;
+                const pos = getPointerPos(e);
+                handlePointerStart(pos.x, pos.y);
+            });
+
+            window.addEventListener("mousemove", (e) => {
+                if (state.isPanning) {
+                    const local = clientToCanvasLocal(e.clientX, e.clientY);
+                    state.panX = local.sx - state.panStartX;
+                    state.panY = local.sy - state.panStartY;
+                    clampPan();
+                    state.dirtyRender = true;
+                    return;
+                }
+                const pos = getPointerPos(e);
+                handlePointerMove(pos.x, pos.y);
+            });
+
+            window.addEventListener("mouseup", () => {
+                if (state.isPanning) {
+                    state.isPanning = false;
+                    return;
+                }
+                handlePointerEnd();
+            });
+
+            glCanvas.addEventListener("touchstart", (e) => {
+                if (e.touches.length === 2) {
+                    // Pinch-to-Zoom & Geser 2 Jari untuk HP dan Chromebook Layar Sentuh
+                    e.preventDefault();
+                    state.isPointerDown = false;
+                    state.isPanning = true;
+                    const t0 = e.touches[0];
+                    const t1 = e.touches[1];
+                    const p0 = clientToCanvasLocal(t0.clientX, t0.clientY);
+                    const p1 = clientToCanvasLocal(t1.clientX, t1.clientY);
+                    state.pinchStartDist = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
+                    state.pinchStartZoom = state.zoom;
+                    state.pinchMidX = (p0.sx + p1.sx) * 0.5;
+                    state.pinchMidY = (p0.sy + p1.sy) * 0.5;
+                    state.panStartX = state.pinchMidX - state.panX;
+                    state.panStartY = state.pinchMidY - state.panY;
+                } else if (e.touches.length === 1 && !state.isPanning) {
+                    e.preventDefault();
+                    const pos = getPointerPos(e);
+                    handlePointerStart(pos.x, pos.y);
+                }
+            }, { passive: false });
+
+            window.addEventListener("touchmove", (e) => {
+                if (e.touches.length === 2 && state.isPanning) {
+                    e.preventDefault();
+                    const t0 = e.touches[0];
+                    const t1 = e.touches[1];
+                    const p0 = clientToCanvasLocal(t0.clientX, t0.clientY);
+                    const p1 = clientToCanvasLocal(t1.clientX, t1.clientY);
+                    const dist = Math.hypot(p1.sx - p0.sx, p1.sy - p0.sy);
+                    const midX = (p0.sx + p1.sx) * 0.5;
+                    const midY = (p0.sy + p1.sy) * 0.5;
+
+                    if (state.pinchStartDist > 10) {
+                        const scaleFactor = dist / state.pinchStartDist;
+                        setZoomAt(state.pinchStartZoom * scaleFactor, midX, midY);
+                    }
+                    state.panX += (midX - state.pinchMidX);
+                    state.panY += (midY - state.pinchMidY);
+                    state.pinchMidX = midX;
+                    state.pinchMidY = midY;
+                    clampPan();
+                    state.dirtyRender = true;
+                } else if (state.isPointerDown && e.touches.length === 1 && !state.isPanning) {
+                    e.preventDefault();
+                    const pos = getPointerPos(e);
+                    handlePointerMove(pos.x, pos.y);
+                }
+            }, { passive: false });
+
+            window.addEventListener("touchend", (e) => {
+                if (e.touches.length === 0) {
+                    state.isPanning = false;
+                }
+                handlePointerEnd();
+            });
+
+            // --- Preset Pink Illustrations Generator ---
+            function createPresetCanvas(name) {
+                const c = document.createElement("canvas");
+                c.width = 512;
+                c.height = 512;
+                const ctx = c.getContext("2d");
+
+                // Soft circular backdrop
+                ctx.fillStyle = "#FFF5F8";
+                ctx.beginPath();
+                ctx.arc(256, 256, 232, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = "#F9A8D4";
+                ctx.stroke();
+
+                if (name === "donut") {
+                    // Shadow
+                    ctx.fillStyle = "rgba(236, 72, 153, 0.16)";
+                    ctx.beginPath();
+                    ctx.ellipse(256, 415, 130, 24, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Donut Dough
+                    ctx.fillStyle = "#FDE68A";
+                    ctx.strokeStyle = "#111111";
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.arc(256, 260, 145, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Pink Frosting
+                    ctx.fillStyle = "#F472B6";
+                    ctx.beginPath();
+                    ctx.arc(256, 252, 132, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Donut Hole
+                    ctx.fillStyle = "#FFF5F8";
+                    ctx.beginPath();
+                    ctx.arc(256, 258, 46, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Sprinkles
+                    const sprinkles = [
+                        [180, 180, "#FFFFFF", 0.4], [320, 175, "#111111", -0.5],
+                        [165, 280, "#111111", 0.8], [340, 275, "#FFFFFF", -0.3],
+                        [245, 155, "#FFFFFF", 0.1], [250, 355, "#111111", 0.2]
+                    ];
+                    sprinkles.forEach(([sx, sy, col, rot]) => {
+                        ctx.save();
+                        ctx.translate(sx, sy);
+                        ctx.rotate(rot);
+                        ctx.fillStyle = col;
+                        ctx.fillRect(-12, -4, 24, 8);
+                        ctx.restore();
+                    });
+                } else if (name === "mochi") {
+                    // Plate
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.strokeStyle = "#111111";
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.ellipse(256, 390, 175, 36, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Cute Pink Mochi Bunny
+                    ctx.fillStyle = "#FBCFE8";
+                    ctx.beginPath();
+                    ctx.ellipse(215, 145, 22, 65, -0.18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.ellipse(297, 145, 22, 65, 0.18, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Mochi Body
+                    ctx.fillStyle = "#F9A8D4";
+                    ctx.beginPath();
+                    ctx.ellipse(256, 295, 138, 102, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Gloss
+                    ctx.fillStyle = "rgba(255,255,255,0.65)";
+                    ctx.beginPath();
+                    ctx.ellipse(205, 238, 34, 14, -0.35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Cute Face
+                    ctx.fillStyle = "#111111";
+                    ctx.beginPath();
+                    ctx.arc(218, 295, 9, 0, Math.PI * 2);
+                    ctx.arc(294, 295, 9, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#EC4899";
+                    ctx.beginPath();
+                    ctx.ellipse(196, 314, 14, 8, 0, 0, Math.PI * 2);
+                    ctx.ellipse(316, 314, 14, 8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = "#111111";
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.arc(248, 310, 8, 0, Math.PI);
+                    ctx.arc(264, 310, 8, 0, Math.PI);
+                    ctx.stroke();
+                } else {
+                    // Default: Puding Stroberi
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.strokeStyle = "#111111";
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.ellipse(256, 405, 185, 38, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Pudding Body
+                    ctx.fillStyle = "#F9A8D4";
+                    ctx.beginPath();
+                    ctx.moveTo(148, 215);
+                    ctx.quadraticCurveTo(256, 190, 364, 215);
+                    ctx.lineTo(395, 385);
+                    ctx.quadraticCurveTo(256, 415, 117, 385);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Pink Syrup Top
+                    ctx.fillStyle = "#EC4899";
+                    ctx.beginPath();
+                    ctx.moveTo(148, 215);
+                    ctx.quadraticCurveTo(256, 190, 364, 215);
+                    ctx.lineTo(372, 260);
+                    ctx.quadraticCurveTo(340, 290, 315, 255);
+                    ctx.quadraticCurveTo(285, 300, 256, 260);
+                    ctx.quadraticCurveTo(220, 295, 190, 255);
+                    ctx.quadraticCurveTo(165, 285, 140, 258);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Highlight
+                    ctx.fillStyle = "rgba(255,255,255,0.65)";
+                    ctx.beginPath();
+                    ctx.ellipse(185, 315, 12, 36, -0.15, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Strawberry on Top
+                    ctx.fillStyle = "#F43F5E";
+                    ctx.beginPath();
+                    ctx.moveTo(256, 130);
+                    ctx.bezierCurveTo(295, 130, 295, 195, 256, 208);
+                    ctx.bezierCurveTo(217, 195, 217, 130, 256, 130);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Leaf
+                    ctx.fillStyle = "#4ADE80";
+                    ctx.beginPath();
+                    ctx.ellipse(242, 132, 18, 8, -0.3, 0, Math.PI * 2);
+                    ctx.ellipse(270, 132, 18, 8, 0.3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Cute Face
+                    ctx.fillStyle = "#111111";
+                    ctx.beginPath();
+                    ctx.arc(224, 322, 8, 0, Math.PI * 2);
+                    ctx.arc(288, 322, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(256, 330, 12, 0.1 * Math.PI, 0.9 * Math.PI);
+                    ctx.stroke();
+                }
+
+                return c;
+            }
+
+            function applyDefaultPresetMask(name) {
+                maskCtx.clearRect(0, 0, MASK_RES, MASK_RES);
+                const c = MASK_RES * 0.5;
+                const grad = maskCtx.createRadialGradient(c, c + 14, 70, c, c + 14, 184);
+                grad.addColorStop(0, "rgba(236, 72, 153, 1)");
+                grad.addColorStop(0.75, "rgba(236, 72, 153, 0.9)");
+                grad.addColorStop(1, "rgba(236, 72, 153, 0)");
+                maskCtx.fillStyle = grad;
+                maskCtx.beginPath();
+                maskCtx.arc(c, c + 14, 184, 0, Math.PI * 2);
+                maskCtx.fill();
+
+                if (name === "pudding") {
+                    // Kunci bagian piring bawah agar puding bergoyang di atas piring
+                    maskCtx.clearRect(0, 392, MASK_RES, 120);
+                } else if (name === "mochi") {
+                    maskCtx.clearRect(0, 380, MASK_RES, 132);
+                }
+                syncMaskToNodes();
+            }
+
+            function fitImageToContainer(imgW, imgH) {
+                const cw = container.clientWidth || 720;
+                const ch = container.clientHeight || 580;
+                const pad = 28;
+                const availW = Math.max(120, cw - pad * 2);
+                const availH = Math.max(120, ch - pad * 2);
+                const scale = Math.min(availW / Math.max(1, imgW), availH / Math.max(1, imgH));
+                const w = imgW * scale;
+                const h = imgH * scale;
+                state.imageRect = {
+                    x: (cw - w) * 0.5,
+                    y: (ch - h) * 0.5,
+                    w,
+                    h
+                };
+            }
+
+            function loadPreset(name) {
+                state.presetName = name || "pudding";
+                state.isCustomImage = false;
+                state.zoom = 1;
+                state.panX = 0;
+                state.panY = 0;
+                if (btnZoomReset) btnZoomReset.textContent = "100%";
+                const c = createPresetCanvas(state.presetName);
+                fitImageToContainer(c.width, c.height);
+                uploadTexture(c);
+                rebuildMesh(false);
+                applyDefaultPresetMask(state.presetName);
+                wakePhysics();
+                renderScene();
+                scheduleAutoSave();
+            }
+
+            function loadCustomImageFromDataURL(dataUrl, savedMaskDataUrl, fallbackThumbUrl) {
+                if (!dataUrl && fallbackThumbUrl) {
+                    dataUrl = fallbackThumbUrl;
+                }
+                if (!dataUrl) {
+                    showToast("Data gambar pada slot kosong.");
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    state.isCustomImage = true;
+                    state.zoom = 1;
+                    state.panX = 0;
+                    state.panY = 0;
+                    if (btnZoomReset) btnZoomReset.textContent = "100%";
+
+                    fitImageToContainer(img.naturalWidth || img.width || 400, img.naturalHeight || img.height || 400);
+                    uploadTexture(img);
+                    rebuildMesh(false);
+
+                    if (savedMaskDataUrl) {
+                        const mImg = new Image();
+                        mImg.onload = () => {
+                            maskCtx.clearRect(0, 0, MASK_RES, MASK_RES);
+                            maskCtx.drawImage(mImg, 0, 0, MASK_RES, MASK_RES);
+                            syncMaskToNodes();
+                            wakePhysics();
+                            renderScene();
+                            scheduleAutoSave();
+                        };
+                        mImg.onerror = () => {
+                            syncMaskToNodes();
+                            wakePhysics();
+                            renderScene();
+                        };
+                        mImg.src = savedMaskDataUrl;
+                    } else {
+                        // Beri area tengah default sebagai jeli agar langsung bisa ditarik
+                        maskCtx.clearRect(0, 0, MASK_RES, MASK_RES);
+                        const c = MASK_RES * 0.5;
+                        const grad = maskCtx.createRadialGradient(c, c, 60, c, c, 172);
+                        grad.addColorStop(0, "rgba(236, 72, 153, 1)");
+                        grad.addColorStop(1, "rgba(236, 72, 153, 0)");
+                        maskCtx.fillStyle = grad;
+                        maskCtx.beginPath();
+                        maskCtx.arc(c, c, 172, 0, Math.PI * 2);
+                        maskCtx.fill();
+                        syncMaskToNodes();
+                        wakePhysics();
+                        renderScene();
+                        scheduleAutoSave();
+                    }
+                };
+                img.onerror = () => {
+                    if (fallbackThumbUrl && fallbackThumbUrl !== dataUrl) {
+                        loadCustomImageFromDataURL(fallbackThumbUrl, savedMaskDataUrl, null);
+                    } else {
+                        showToast("Gagal memuat gambar dari slot.");
+                    }
+                };
+                img.src = dataUrl;
+            }
+
+            function handleImageFile(file) {
+                if (!file || !file.type.startsWith("image/")) {
+                    showToast("File bukan gambar yang valid.");
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const rawDataUrl = ev.target.result;
+                    const probe = new Image();
+                    probe.onload = () => {
+                        const maxTexDim = 1280;
+                        const w = probe.naturalWidth || 512;
+                        const h = probe.naturalHeight || 512;
+                        if (Math.max(w, h) > maxTexDim) {
+                            const sc = maxTexDim / Math.max(w, h);
+                            const optCanvas = document.createElement("canvas");
+                            optCanvas.width = Math.round(w * sc);
+                            optCanvas.height = Math.round(h * sc);
+                            optCanvas.getContext("2d").drawImage(probe, 0, 0, optCanvas.width, optCanvas.height);
+                            const optUrl = file.type === "image/png"
+                                ? optCanvas.toDataURL("image/png")
+                                : optCanvas.toDataURL("image/webp", 0.92);
+                            loadCustomImageFromDataURL(optUrl, null);
+                            showToast("Foto dioptimalkan otomatis ke " + optCanvas.width + "×" + optCanvas.height + " px agar lancar!");
+                        } else {
+                            loadCustomImageFromDataURL(rawDataUrl, null);
+                            showToast("Gambar berhasil dimuat! Gunakan Kuas Area Jeli untuk menyesuaikan.");
+                        }
+                    };
+                    probe.src = rawDataUrl;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            // --- Clipboard Paste (Ctrl+V & Button) ---
+            window.addEventListener("paste", (e) => {
+                const items = e.clipboardData && e.clipboardData.items;
+                if (!items) return;
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type.indexOf("image") !== -1) {
+                        const blob = items[i].getAsFile();
+                        handleImageFile(blob);
+                        e.preventDefault();
+                        break;
+                    }
+                }
+            });
+
+            document.getElementById("btnPaste").addEventListener("click", async () => {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.read) {
+                        const clipItems = await navigator.clipboard.read();
+                        for (const item of clipItems) {
+                            const imgType = item.types.find((t) => t.startsWith("image/"));
+                            if (imgType) {
+                                const blob = await item.getType(imgType);
+                                handleImageFile(blob);
+                                return;
+                            }
+                        }
+                        showToast("Tidak ada gambar di clipboard. Salin gambar dulu lalu tekan Ctrl+V!");
+                    } else {
+                        showToast("Tekan Ctrl+V (atau Cmd+V) langsung di keyboard untuk menempel gambar!");
+                    }
+                } catch (_) {
+                    showToast("Tekan Ctrl+V langsung di keyboard untuk menempel gambar hasil salin!");
+                }
+            });
+
+            // --- Offline Persistence & Standalone Export ---
+            let autoSaveTimer = null;
+            function serializeCurrentState(compactMode) {
+                let imageDataUrl = null;
+                if (state.isCustomImage && activeImage) {
+                    try {
+                        const tmp = document.createElement("canvas");
+                        const maxDim = compactMode ? 680 : 900;
+                        const w = activeImage.naturalWidth || activeImage.width || 400;
+                        const h = activeImage.naturalHeight || activeImage.height || 400;
+                        const sc = Math.min(1, maxDim / Math.max(w, h));
+                        tmp.width = Math.round(w * sc);
+                        tmp.height = Math.round(h * sc);
+                        tmp.getContext("2d").drawImage(activeImage, 0, 0, tmp.width, tmp.height);
+                        imageDataUrl = compactMode
+                            ? tmp.toDataURL("image/webp", 0.86)
+                            : tmp.toDataURL("image/png");
+                    } catch (_) {}
+                }
+
+                // Perkecil resolusi masker simpanan ke 256x256 agar sangat ringan namun tetap tajam
+                let compactMaskUrl = "";
+                try {
+                    const mTmp = document.createElement("canvas");
+                    mTmp.width = 256;
+                    mTmp.height = 256;
+                    mTmp.getContext("2d").drawImage(maskCanvas, 0, 0, 256, 256);
+                    compactMaskUrl = mTmp.toDataURL("image/png");
+                } catch (_) {
+                    compactMaskUrl = maskCanvas.toDataURL("image/png");
+                }
+
+                return {
+                    presetName: state.presetName,
+                    isCustomImage: state.isCustomImage,
+                    imageDataUrl,
+                    maskDataUrl: compactMaskUrl,
+                    maxStretch: state.maxStretch,
+                    limitStretch: state.limitStretch,
+                    stiffness: state.stiffness,
+                    damping: state.damping,
+                    vibrateStrength: state.vibrateStrength,
+                    gridSize: state.gridSize,
+                    showOverlay: state.showOverlay,
+                    showMesh: state.showMesh,
+                    playTool: state.playTool
+                };
+            }
+
+            function scheduleAutoSave() {
+                clearTimeout(autoSaveTimer);
+                autoSaveTimer = setTimeout(() => {
+                    try {
+                        const data = serializeCurrentState(true);
+                        localStorage.setItem("jelifoto_autosave_v1", JSON.stringify(data));
+                        if (saveStatusText) saveStatusText.textContent = "Tersimpan otomatis offline";
+                    } catch (_) {}
+                }, 450);
+            }
+
+            function restoreFromObject(data) {
+                if (!data || typeof data !== "object") return;
+                if (typeof data.maxStretch === "number") {
+                    state.maxStretch = Math.max(10, Math.min(52, data.maxStretch));
+                    document.getElementById("sliderMaxStretch").value = state.maxStretch;
+                    document.getElementById("valMaxStretch").textContent = state.maxStretch + " px";
+                }
+                if (typeof data.limitStretch === "boolean") {
+                    state.limitStretch = data.limitStretch;
+                    document.getElementById("toggleLimitStretch").checked = data.limitStretch;
+                }
+                if (typeof data.stiffness === "number") {
+                    state.stiffness = data.stiffness;
+                    const stVal = Math.max(3, Math.min(16, Math.round(data.stiffness * 100)));
+                    document.getElementById("sliderStiffness").value = stVal;
+                    document.getElementById("valStiffness").textContent = stVal <= 5 ? "Sangat Lentur" : stVal <= 10 ? "Sedang" : "Kencang";
+                }
+                if (typeof data.damping === "number") {
+                    state.damping = data.damping;
+                    const dampVal = Math.max(85, Math.min(97, Math.round(data.damping * 100)));
+                    document.getElementById("sliderDamping").value = dampVal;
+                    document.getElementById("valDamping").textContent = dampVal + "%";
+                }
+                if (typeof data.vibrateStrength === "number") {
+                    setVibrateStrength(data.vibrateStrength);
+                }
+                if (typeof data.gridSize === "number") {
+                    state.gridSize = data.gridSize;
+                    document.querySelectorAll(".grid-btn").forEach((b) => {
+                        b.classList.toggle("active", Number(b.dataset.grid) === data.gridSize);
+                    });
+                }
+                if (typeof data.showOverlay === "boolean") {
+                    setOverlayVisibility(data.showOverlay, true);
+                }
+                if (typeof data.showMesh === "boolean") {
+                    state.showMesh = data.showMesh;
+                    document.getElementById("toggleShowMesh").checked = data.showMesh;
+                }
+                if (typeof data.playTool === "string") {
+                    state.playTool = data.playTool;
+                    updatePlayToolUI();
+                }
+
+                // Reset kecepatan & posisi agar gambar yang dipulihkan langsung bersih dan siap dimainkan
+                state.grabbedIndices = [];
+                state.grabbedWeights = [];
+                state.isPointerDown = false;
+                state.zoom = 1;
+                state.panX = 0;
+                state.panY = 0;
+                if (btnZoomReset) btnZoomReset.textContent = "100%";
+
+                const resolvedImageUrl = data.imageDataUrl || data.thumbUrl || null;
+                if ((data.isCustomImage || resolvedImageUrl) && resolvedImageUrl) {
+                    loadCustomImageFromDataURL(resolvedImageUrl, data.maskDataUrl || null, data.thumbUrl || null);
+                } else {
+                    const preset = data.presetName || "pudding";
+                    state.presetName = preset;
+                    state.isCustomImage = false;
+                    const c = createPresetCanvas(preset);
+                    fitImageToContainer(c.width, c.height);
+                    uploadTexture(c);
+                    rebuildMesh(false);
+                    if (data.maskDataUrl) {
+                        const mImg = new Image();
+                        mImg.onload = () => {
+                            maskCtx.clearRect(0, 0, MASK_RES, MASK_RES);
+                            maskCtx.drawImage(mImg, 0, 0, MASK_RES, MASK_RES);
+                            syncMaskToNodes();
+                            wakePhysics();
+                            renderScene();
+                            scheduleAutoSave();
+                        };
+                        mImg.src = data.maskDataUrl;
+                    } else {
+                        applyDefaultPresetMask(preset);
+                        wakePhysics();
+                        renderScene();
+                        scheduleAutoSave();
+                    }
+                }
+            }
+
+            document.getElementById("btnSaveOffline").addEventListener("click", () => {
+                try {
+                    const savedObj = serializeCurrentState(false);
+                    const safeJson = JSON.stringify(savedObj).replace(/<\/script/gi, "<\\/script");
+                    const clonedDoc = document.documentElement.cloneNode(true);
+                    const scriptTag = clonedDoc.querySelector("#embeddedStateData");
+                    if (scriptTag) scriptTag.textContent = safeJson;
+
+                    const htmlContent = "<!DOCTYPE html>\n" + clonedDoc.outerHTML;
+                    const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = "JeliFoto-Offline.html";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast("Aplikasi offline beserta gambar Anda berhasil diunduh!");
+                } catch (_) {
+                    showToast("Gagal mengekspor file offline.");
+                }
+            });
+
+            // --- Impor & Bagikan File Gambar Jeli (.jelifoto) ---
+            function importJeliProjectFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const rawText = String(ev.target.result || "").trim();
+                        let projectData = null;
+                        let importedName = file.name.replace(/\.(jelifoto|json|html)$/i, "");
+
+                        if (rawText.startsWith("{")) {
+                            const parsed = JSON.parse(rawText);
+                            if (parsed && parsed.name) importedName = parsed.name;
+                            projectData = parsed && parsed.payload ? parsed.payload : parsed;
+                        } else if (rawText.includes("embeddedStateData")) {
+                            const doc = new DOMParser().parseFromString(rawText, "text/html");
+                            const tag = doc.getElementById("embeddedStateData");
+                            if (tag && tag.textContent && tag.textContent.trim() !== "null") {
+                                projectData = JSON.parse(tag.textContent);
+                            }
+                        }
+
+                        if (!projectData || typeof projectData !== "object") {
+                            showToast("Format file gambar jeli tidak dikenali.");
+                            return;
+                        }
+
+                        restoreFromObject(projectData);
+                        const meshInfo = (projectData.gridSize || state.gridSize) + "×" + (projectData.gridSize || state.gridSize);
+                        showToast("Gambar '" + importedName + "' (Mesh " + meshInfo + ") berhasil dimuat!");
+                    } catch (_) {
+                        showToast("Gagal membaca file. Pastikan file tidak rusak.");
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            async function shareJeliPayloadAsFile(payloadObj, displayName) {
+                try {
+                    const cleanTitle = (displayName || "Gambar-Jeli").trim();
+                    const safeFileBase = cleanTitle.replace(/[^a-zA-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "Gambar-Jeli";
+                    const fileName = safeFileBase + ".jelifoto";
+                    const projectPackage = {
+                        app: "JeliFoto",
+                        version: 1,
+                        name: cleanTitle,
+                        exportedAt: new Date().toISOString(),
+                        payload: payloadObj
+                    };
+                    const blob = new Blob([JSON.stringify(projectPackage)], { type: "application/json" });
+
+                    if (navigator.share && navigator.canShare) {
+                        const shareFile = new File([blob], fileName, { type: "application/json" });
+                        if (navigator.canShare({ files: [shareFile] })) {
+                            try {
+                                await navigator.share({
+                                    title: cleanTitle + " (JeliFoto)",
+                                    text: "Unduh file " + fileName + " lalu masukkan lewat 'Unggah Gambar' di JeliFoto!",
+                                    files: [shareFile]
+                                });
+                                showToast("File " + fileName + " siap dikirim!");
+                                return;
+                            } catch (shareErr) {
+                                if (shareErr && shareErr.name === "AbortError") return;
+                            }
+                        }
+                    }
+
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 3000);
+                    showToast("File " + fileName + " diunduh! Kirim ke perangkat lain lalu masukkan lewat 'Unggah Gambar'.");
+                } catch (_) {
+                    showToast("Gagal membuat file gambar untuk dibagikan.");
+                }
+            }
+
+            // --- Galeri Slot Tersimpan (IndexedDB + Fallback localStorage) ---
+            const galleryListEl = document.getElementById("galleryList");
+            const inputSlotName = document.getElementById("inputSlotName");
+            const DB_NAME = "JeliFotoGalleryDB";
+            const STORE_NAME = "slots";
+
+            function openGalleryDB() {
+                return new Promise((resolve, reject) => {
+                    if (!window.indexedDB) {
+                        reject(new Error("No IndexedDB"));
+                        return;
+                    }
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        const db = req.result;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) {
+                            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+                        }
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+            }
+
+            async function getAllGallerySlots() {
+                try {
+                    const db = await openGalleryDB();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, "readonly");
+                        const req = tx.objectStore(STORE_NAME).getAll();
+                        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch (_) {
+                    try {
+                        return JSON.parse(localStorage.getItem("jelifoto_slots_v1") || "[]");
+                    } catch (__) {
+                        return [];
+                    }
+                }
+            }
+
+            async function saveSingleGallerySlot(slotObj) {
+                try {
+                    const db = await openGalleryDB();
+                    await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, "readwrite");
+                        tx.objectStore(STORE_NAME).put(slotObj);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (_) {
+                    const arr = await getAllGallerySlots();
+                    arr.unshift(slotObj);
+                    localStorage.setItem("jelifoto_slots_v1", JSON.stringify(arr.slice(0, 8)));
+                }
+            }
+
+            async function deleteGallerySlot(id) {
+                try {
+                    const db = await openGalleryDB();
+                    await new Promise((resolve, reject) => {
+                        const tx = db.transaction(STORE_NAME, "readwrite");
+                        tx.objectStore(STORE_NAME).delete(id);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (_) {
+                    const arr = (await getAllGallerySlots()).filter((s) => s.id !== id);
+                    localStorage.setItem("jelifoto_slots_v1", JSON.stringify(arr));
+                }
+            }
+
+            async function renderGallerySlots() {
+                const slots = await getAllGallerySlots();
+                galleryListEl.innerHTML = "";
+                if (!slots.length) {
+                    galleryListEl.innerHTML = '<div style="grid-column: 1 / -1; font-size: 0.78rem; color: #52525B; padding: 6px 2px;">Belum ada gambar tersimpan. Tulis nama gambar di atas lalu klik <b>+ Simpan Gambar</b>.</div>';
+                    return;
+                }
+                slots.forEach((slot) => {
+                    const item = document.createElement("div");
+                    item.className = "gallery-item";
+                    const slotData = slot.payload || slot;
+                    const slotTitle = slot.name || "Gambar Jeli";
+                    let thumbSrc = slot.thumbUrl || slotData.imageDataUrl || "";
+                    if (!thumbSrc) {
+                        try {
+                            thumbSrc = createPresetCanvas(slotData.presetName || "pudding").toDataURL("image/png");
+                        } catch (_) {}
+                    }
+
+                    const imgEl = document.createElement("img");
+                    imgEl.src = thumbSrc;
+                    imgEl.alt = slotTitle;
+
+                    const nameEl = document.createElement("div");
+                    nameEl.className = "gallery-item-name";
+                    nameEl.textContent = slotTitle;
+
+                    const shareBtn = document.createElement("button");
+                    shareBtn.type = "button";
+                    shareBtn.className = "gallery-share-btn";
+                    shareBtn.title = "Ubah gambar & mesh ini menjadi file untuk dikirim ke perangkat lain";
+                    shareBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>Bagikan Gambar</span>';
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "gallery-del-btn";
+                    delBtn.title = "Hapus gambar tersimpan";
+                    delBtn.textContent = "×";
+
+                    item.appendChild(imgEl);
+                    item.appendChild(nameEl);
+                    item.appendChild(shareBtn);
+                    item.appendChild(delBtn);
+
+                    item.addEventListener("click", (e) => {
+                        if (e.target.closest(".gallery-del-btn") || e.target.closest(".gallery-share-btn")) return;
+                        const mergedSlotData = Object.assign({}, slotData);
+                        if (!mergedSlotData.imageDataUrl && slot.thumbUrl) {
+                            mergedSlotData.imageDataUrl = slot.thumbUrl;
+                        }
+                        if (mergedSlotData.imageDataUrl && typeof mergedSlotData.isCustomImage !== "boolean") {
+                            mergedSlotData.isCustomImage = true;
+                        }
+                        restoreFromObject(mergedSlotData);
+                        showToast("Memakai gambar: " + slotTitle);
+                    });
+
+                    shareBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        const mergedShareData = Object.assign({}, slotData);
+                        if (!mergedShareData.imageDataUrl && slot.thumbUrl) {
+                            mergedShareData.imageDataUrl = slot.thumbUrl;
+                        }
+                        shareJeliPayloadAsFile(mergedShareData, slotTitle);
+                    });
+
+                    delBtn.addEventListener("click", async (e) => {
+                        e.stopPropagation();
+                        await deleteGallerySlot(slot.id);
+                        await renderGallerySlots();
+                        showToast("Gambar tersimpan dihapus.");
+                    });
+
+                    galleryListEl.appendChild(item);
+                });
+            }
+
+            document.getElementById("btnSaveSlot").addEventListener("click", async () => {
+                const payload = serializeCurrentState(false);
+                if (state.isCustomImage && !payload.imageDataUrl && activeImage) {
+                    try {
+                        const fallbackC = document.createElement("canvas");
+                        fallbackC.width = activeImage.naturalWidth || activeImage.width || 512;
+                        fallbackC.height = activeImage.naturalHeight || activeImage.height || 512;
+                        fallbackC.getContext("2d").drawImage(activeImage, 0, 0, fallbackC.width, fallbackC.height);
+                        payload.imageDataUrl = fallbackC.toDataURL("image/png");
+                    } catch (_) {}
+                }
+                let thumbUrl = payload.imageDataUrl;
+                if (!thumbUrl && activeImage) {
+                    try {
+                        const tc = document.createElement("canvas");
+                        tc.width = 240;
+                        tc.height = 240;
+                        tc.getContext("2d").drawImage(activeImage, 0, 0, 240, 240);
+                        thumbUrl = tc.toDataURL("image/png");
+                    } catch (_) {}
+                }
+                const customName = inputSlotName ? inputSlotName.value.trim() : "";
+                const now = new Date();
+                const fallbackLabel = (state.isCustomImage ? "Foto " : (state.presetName.toUpperCase() + " ")) +
+                    now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+                const label = customName || fallbackLabel;
+
+                const newSlot = {
+                    id: "slot_" + Date.now(),
+                    name: label,
+                    createdAt: Date.now(),
+                    thumbUrl,
+                    payload
+                };
+                await saveSingleGallerySlot(newSlot);
+                if (inputSlotName) inputSlotName.value = "";
+                await renderGallerySlots();
+                showToast("Gambar '" + label + "' berhasil disimpan!");
+            });
+
+            // --- UI Controls & Event Listeners ---
+            const fileInput = document.getElementById("fileInput");
+            document.getElementById("btnUpload").addEventListener("click", () => {
+                fileInput.value = "";
+                fileInput.click();
+            });
+            fileInput.addEventListener("change", (e) => {
+                const selected = e.target.files && e.target.files[0];
+                if (!selected) return;
+                if (selected.name.toLowerCase().endsWith(".jelifoto") || selected.name.toLowerCase().endsWith(".json")) {
+                    importJeliProjectFile(selected);
+                } else {
+                    handleImageFile(selected);
+                }
+            });
+
+            // Drag & Drop gambar atau file proyek ke kanvas
+            container.addEventListener("dragover", (e) => {
+                e.preventDefault();
+            });
+            container.addEventListener("drop", (e) => {
+                e.preventDefault();
+                const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (!f) return;
+                if (f.name.toLowerCase().endsWith(".jelifoto") || f.name.toLowerCase().endsWith(".json")) {
+                    importJeliProjectFile(f);
+                } else {
+                    handleImageFile(f);
+                }
+            });
+
+            function setMode(newMode) {
+                state.mode = newMode;
+                const isPlay = newMode === "play";
+                tabPlayMode.classList.toggle("active-mode", isPlay);
+                tabBrushMode.classList.toggle("active-mode", !isPlay);
+                tabPlayMode.setAttribute("aria-selected", isPlay ? "true" : "false");
+                tabBrushMode.setAttribute("aria-selected", !isPlay ? "true" : "false");
+
+                document.getElementById("playToolsBar").classList.toggle("hidden", !isPlay);
+                brushCard.classList.toggle("highlight-card", !isPlay);
+                brushStatusBadge.textContent = isPlay ? "Siaga" : "Aktif";
+                brushStatusBadge.classList.toggle("active", !isPlay);
+
+                if (isPlay) {
+                    glCanvas.style.cursor = state.playTool === "pull" ? "grab" : "crosshair";
+                    updatePlayToolUI();
+                } else {
+                    glCanvas.style.cursor = "crosshair";
+                    hintText.textContent = "Mode Kuas: Sapukan pada gambar untuk menandai bagian yang kenyal seperti jeli.";
+                }
+                state.dirtyRender = true;
+            }
+
+            tabPlayMode.addEventListener("click", () => setMode("play"));
+            tabBrushMode.addEventListener("click", () => setMode("brush"));
+
+            const toolHints = {
+                pull: "Alat Tarik: Klik & tarik area kuas jeli lalu lepaskan agar membal!",
+                slap: "Alat Pukul: Klik atau tap pada bagian jeli untuk menepuknya!",
+                vibrate: "Alat Penggetar: Tekan & tahan pada jeli untuk menggetarkannya!",
+                whip: "Alat Cambuk: Ayunkan cepat melintasi jeli untuk melecutkannya!",
+                pinch: "Alat Cubit: Tekan & tahan untuk mencubit jeli mengecil ke dalam!",
+                bulge: "Alat Kembung: Tekan & tahan untuk meniup jeli mengembung!"
+            };
+
+            function updatePlayToolUI() {
+                document.querySelectorAll(".play-tool-btn").forEach((btn) => {
+                    btn.classList.toggle("active", btn.dataset.tool === state.playTool);
+                });
+                const vibeBar = document.getElementById("vibratorQuickBar");
+                if (vibeBar) {
+                    vibeBar.classList.toggle("hidden", state.playTool !== "vibrate" || state.mode !== "play");
+                }
+                if (state.mode === "play") {
+                    glCanvas.style.cursor = state.playTool === "pull" ? "grab" : "crosshair";
+                    hintText.textContent = toolHints[state.playTool] || toolHints.pull;
+                }
+            }
+
+            document.querySelectorAll(".play-tool-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.playTool = btn.dataset.tool;
+                    if (state.mode !== "play") setMode("play");
+                    else updatePlayToolUI();
+                    scheduleAutoSave();
+                });
+            });
+
+            function setVibrateStrength(normVal) {
+                const clamped = Math.max(0.10, Math.min(1.0, normVal));
+                state.vibrateStrength = clamped;
+                const pct = Math.round(clamped * 100);
+                const label = pct <= 38 ? "Lembut (" + pct + "%)" : pct <= 70 ? "Sedang (" + pct + "%)" : "Kuat (" + pct + "%)";
+                document.getElementById("sliderVibrateStrength").value = pct;
+                document.getElementById("valVibrateStrength").textContent = label;
+                document.getElementById("sliderQuickVibrate").value = pct;
+                document.getElementById("valQuickVibrate").textContent = label;
+            }
+
+            document.getElementById("sliderVibrateStrength").addEventListener("input", (e) => {
+                setVibrateStrength(Number(e.target.value) / 100);
+                scheduleAutoSave();
+            });
+            document.getElementById("sliderQuickVibrate").addEventListener("input", (e) => {
+                setVibrateStrength(Number(e.target.value) / 100);
+                scheduleAutoSave();
+            });
+            document.querySelectorAll(".quick-vibe-preset").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    setVibrateStrength(Number(btn.dataset.val) / 100);
+                    scheduleAutoSave();
+                });
+            });
+
+            // Overlay Visibility (Eye Icon Toggle)
+            function setOverlayVisibility(visible, silent) {
+                state.showOverlay = visible;
+                document.getElementById("iconEyeOpen").classList.toggle("hidden", !visible);
+                document.getElementById("iconEyeClosed").classList.toggle("hidden", visible);
+                document.getElementById("iconSideEyeOpen").classList.toggle("hidden", !visible);
+                document.getElementById("iconSideEyeClosed").classList.toggle("hidden", visible);
+                state.dirtyRender = true;
+                if (!silent) {
+                    scheduleAutoSave();
+                    showToast(visible ? "Warna area kuas dimunculkan" : "Warna area kuas disembunyikan");
+                }
+            }
+
+            document.getElementById("btnQuickToggleOverlay").addEventListener("click", () => {
+                setOverlayVisibility(!state.showOverlay);
+            });
+            document.getElementById("btnSideToggleOverlay").addEventListener("click", () => {
+                setOverlayVisibility(!state.showOverlay);
+            });
+
+            // Brush Controls
+            const btnModeAdd = document.getElementById("btnModeAdd");
+            const btnModeLock = document.getElementById("btnModeLock");
+            btnModeAdd.addEventListener("click", () => {
+                state.brushAction = "add";
+                btnModeAdd.classList.add("active");
+                btnModeLock.classList.remove("active");
+                if (state.mode !== "brush") setMode("brush");
+            });
+            btnModeLock.addEventListener("click", () => {
+                state.brushAction = "lock";
+                btnModeLock.classList.add("active");
+                btnModeAdd.classList.remove("active");
+                if (state.mode !== "brush") setMode("brush");
+            });
+
+            document.querySelectorAll(".shape-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.brushShape = btn.dataset.shape;
+                    document.querySelectorAll(".shape-btn").forEach((b) => b.classList.toggle("active", b === btn));
+                    if (state.mode !== "brush") setMode("brush");
+                });
+            });
+
+            document.getElementById("sliderBrushSize").addEventListener("input", (e) => {
+                state.brushSize = Number(e.target.value);
+                document.getElementById("valBrushSize").textContent = state.brushSize + " px";
+                state.dirtyRender = true;
+            });
+
+            document.getElementById("sliderBrushFeather").addEventListener("input", (e) => {
+                state.brushFeather = Number(e.target.value) / 100;
+                document.getElementById("valBrushFeather").textContent = e.target.value + "%";
+            });
+
+            document.getElementById("btnUndoMask").addEventListener("click", () => {
+                undoMaskHistory();
+            });
+
+            document.getElementById("btnFillAll").addEventListener("click", () => {
+                pushMaskHistory();
+                maskCtx.fillStyle = "rgba(236, 72, 153, 1)";
+                maskCtx.fillRect(0, 0, MASK_RES, MASK_RES);
+                syncMaskToNodes();
+                scheduleAutoSave();
+                showToast("Seluruh gambar dijadikan area jeli!");
+            });
+
+            document.getElementById("btnClearAll").addEventListener("click", () => {
+                pushMaskHistory();
+                maskCtx.clearRect(0, 0, MASK_RES, MASK_RES);
+                syncMaskToNodes();
+                scheduleAutoSave();
+                showToast("Seluruh area dikunci kembali.");
+            });
+
+            // Physics & Mesh Controls
+            document.getElementById("sliderMaxStretch").addEventListener("input", (e) => {
+                state.maxStretch = Number(e.target.value);
+                document.getElementById("valMaxStretch").textContent = state.maxStretch + " px";
+                scheduleAutoSave();
+            });
+
+            document.getElementById("toggleLimitStretch").addEventListener("change", (e) => {
+                state.limitStretch = e.target.checked;
+                scheduleAutoSave();
+            });
+
+            document.getElementById("sliderStiffness").addEventListener("input", (e) => {
+                const v = Number(e.target.value);
+                state.stiffness = v / 100;
+                document.getElementById("valStiffness").textContent = v <= 5 ? "Sangat Lentur" : v <= 10 ? "Sedang" : "Kencang";
+                scheduleAutoSave();
+            });
+
+            document.getElementById("sliderDamping").addEventListener("input", (e) => {
+                const v = Number(e.target.value);
+                state.damping = v / 100;
+                document.getElementById("valDamping").textContent = v + "%";
+                scheduleAutoSave();
+            });
+
+            function setMeshGridSize(newGrid, silent) {
+                state.gridSize = newGrid;
+                document.querySelectorAll(".grid-btn").forEach((b) => {
+                    b.classList.toggle("active", Number(b.dataset.grid) === newGrid);
+                });
+                rebuildMesh(false);
+                wakePhysics();
+                if (!silent) {
+                    scheduleAutoSave();
+                    if (newGrid > 200) {
+                        showToast("Peringatan: Resolusi " + newGrid + "×" + newGrid + " sangat berat! Otomatis turun ke 48×48 jika terjadi lag.");
+                    } else {
+                        showToast("Resolusi jaring diubah ke " + newGrid + "×" + newGrid);
+                    }
+                }
+            }
+
+            document.querySelectorAll(".grid-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    setMeshGridSize(Number(btn.dataset.grid), false);
+                });
+            });
+
+            document.getElementById("toggleShowMesh").addEventListener("change", (e) => {
+                state.showMesh = e.target.checked;
+                state.dirtyRender = true;
+                scheduleAutoSave();
+            });
+
+            function setSoundEnabled(enabled) {
+                state.soundEnabled = enabled;
+                document.getElementById("toggleSoundEffects").checked = enabled;
+                document.getElementById("iconSoundOn").classList.toggle("hidden", !enabled);
+                document.getElementById("iconSoundOff").classList.toggle("hidden", enabled);
+                document.getElementById("textToggleSound").textContent = enabled ? "Suara: Aktif" : "Suara: Mati";
+                if (!enabled) stopVibratorSound();
+            }
+
+            document.getElementById("btnToggleSound").addEventListener("click", () => {
+                setSoundEnabled(!state.soundEnabled);
+                if (state.soundEnabled) playJellyBoing(0.5);
+            });
+            document.getElementById("toggleSoundEffects").addEventListener("change", (e) => {
+                setSoundEnabled(e.target.checked);
+            });
+
+            // Presets, Shake & Reset Pose
+            document.querySelectorAll(".preset-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    loadPreset(btn.dataset.preset);
+                    showToast("Memuat preset " + btn.textContent);
+                });
+            });
+
+            document.getElementById("btnShake").addEventListener("click", shakeJelly);
+
+            document.getElementById("btnResetPose").addEventListener("click", () => {
+                for (let i = 0; i < nodeCount; i++) {
+                    posX[i] = origX[i];
+                    posY[i] = origY[i];
+                    velX[i] = 0;
+                    velY[i] = 0;
+                }
+                state.isSleeping = true;
+                state.dirtyRender = true;
+                showToast("Bentuk jeli dipulihkan.");
+            });
+
+            // Full Screen Studio Mode
+            document.getElementById("btnToggleFullscreen").addEventListener("click", () => {
+                const isFs = document.body.classList.toggle("studio-fullscreen");
+                document.getElementById("iconFsEnter").classList.toggle("hidden", isFs);
+                document.getElementById("iconFsExit").classList.toggle("hidden", !isFs);
+                document.getElementById("textToggleFullscreen").textContent = isFs ? "Keluar Layar Penuh" : "Layar Penuh";
+                setTimeout(() => handleResize(true), 60);
+            });
+
+            // Manual 90-Degree Screen Rotation Mode (Untuk HP Potret)
+            let isRotated90 = false;
+            document.getElementById("btnToggleOrientation").addEventListener("click", () => {
+                isRotated90 = !isRotated90;
+                document.documentElement.classList.toggle("rotate-90-active", isRotated90);
+                document.body.classList.toggle("rotate-90", isRotated90);
+                document.getElementById("iconOrientHoriz").classList.toggle("hidden", isRotated90);
+                document.getElementById("iconOrientVert").classList.toggle("hidden", !isRotated90);
+                document.getElementById("textToggleOrientation").textContent = isRotated90 ? "Layar 90°: Aktif" : "Putar Layar 90°";
+                setTimeout(() => handleResize(true), 80);
+                showToast(isRotated90 ? "Layar diputar 90° (Usap area luar kanvas untuk gulir)" : "Tampilan kembali normal");
+            });
+
+            // Dukungan gulir sentuh saat layar dalam mode Putar 90° di HP
+            let rotScrollTouchY = null;
+            let rotScrollStartTop = 0;
+            document.body.addEventListener("touchstart", (e) => {
+                if (!isRotated90 || e.touches.length !== 1) return;
+                if (e.target && e.target.closest("#canvasContainer")) return;
+                rotScrollTouchY = e.touches[0].clientX;
+                rotScrollStartTop = document.body.scrollTop;
+            }, { passive: true });
+
+            document.body.addEventListener("touchmove", (e) => {
+                if (!isRotated90 || rotScrollTouchY === null || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - rotScrollTouchY;
+                document.body.scrollTop = rotScrollStartTop + deltaX;
+            }, { passive: true });
+
+            document.body.addEventListener("touchend", () => {
+                rotScrollTouchY = null;
+            }, { passive: true });
+
+            // --- Perekam Layar Video (MP4 / WebM dengan Perbaikan Durasi untuk HP & TikTok) ---
+            let mediaRecorder = null;
+            let recordedChunks = [];
+            let recordStream = null;
+            let recordCompositeCanvas = null;
+            let recordAnimId = null;
+            let recordStartTime = 0;
+            let isRecording = false;
+
+            function patchWebmDuration(blob, durationMs) {
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        try {
+                            const buf = new Uint8Array(reader.result);
+                            // Cari elemen Segment Info (0x15, 0x49, 0xA9, 0x66) dan Duration (0x44, 0x89)
+                            for (let i = 0; i < Math.min(buf.length - 12, 4096); i++) {
+                                if (buf[i] === 0x44 && buf[i + 1] === 0x89) {
+                                    const sizeByte = buf[i + 2];
+                                    const view = new DataView(buf.buffer);
+                                    if (sizeByte === 0x84) {
+                                        view.setFloat32(i + 3, durationMs, false);
+                                        resolve(new Blob([buf], { type: blob.type }));
+                                        return;
+                                    } else if (sizeByte === 0x88) {
+                                        view.setFloat64(i + 3, durationMs, false);
+                                        resolve(new Blob([buf], { type: blob.type }));
+                                        return;
+                                    }
+                                }
+                            }
+                        } catch (_) {}
+                        resolve(blob);
+                    };
+                    reader.onerror = () => resolve(blob);
+                    reader.readAsArrayBuffer(blob);
+                });
+            }
+
+            async function stopAppRecording() {
+                if (!isRecording) return;
+                isRecording = false;
+                if (recordAnimId) {
+                    cancelAnimationFrame(recordAnimId);
+                    recordAnimId = null;
+                }
+                const recDot = document.getElementById("recDot");
+                const textRec = document.getElementById("textRecordApp");
+                recDot.style.background = "#E11D48";
+                textRec.textContent = "Rekam Layar App";
+
+                if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                    mediaRecorder.stop();
+                }
+            }
+
+            document.getElementById("btnRecordApp").addEventListener("click", async () => {
+                if (isRecording) {
+                    await stopAppRecording();
+                    return;
+                }
+
+                try {
+                    ensureAudioContext();
+                    const cw = Math.max(2, (glCanvas.clientWidth || 640) & ~1);
+                    const ch = Math.max(2, (glCanvas.clientHeight || 480) & ~1);
+
+                    recordCompositeCanvas = document.createElement("canvas");
+                    recordCompositeCanvas.width = cw;
+                    recordCompositeCanvas.height = ch;
+                    const rCtx = recordCompositeCanvas.getContext("2d");
+
+                    function drawRecordFrame() {
+                        if (!isRecording) return;
+                        rCtx.fillStyle = "#FFF0F5";
+                        rCtx.fillRect(0, 0, cw, ch);
+                        rCtx.drawImage(glCanvas, 0, 0, cw, ch);
+                        rCtx.drawImage(hudCanvas, 0, 0, cw, ch);
+                        recordAnimId = requestAnimationFrame(drawRecordFrame);
+                    }
+
+                    const videoStream = recordCompositeCanvas.captureStream(30);
+                    const tracks = [...videoStream.getVideoTracks()];
+                    if (audioDestNode && audioDestNode.stream) {
+                        tracks.push(...audioDestNode.stream.getAudioTracks());
+                    }
+                    recordStream = new MediaStream(tracks);
+
+                    const mimeCandidates = [
+                        "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+                        "video/mp4",
+                        "video/webm;codecs=vp9,opus",
+                        "video/webm;codecs=vp8,opus",
+                        "video/webm"
+                    ];
+                    const chosenMime = mimeCandidates.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+
+                    recordedChunks = [];
+                    mediaRecorder = chosenMime
+                        ? new MediaRecorder(recordStream, { mimeType: chosenMime, videoBitsPerSecond: 3500000 })
+                        : new MediaRecorder(recordStream);
+
+                    mediaRecorder.ondataavailable = (ev) => {
+                        if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+                    };
+
+                    mediaRecorder.onstop = async () => {
+                        const durationMs = Math.max(500, performance.now() - recordStartTime);
+                        const isMp4 = (mediaRecorder.mimeType || chosenMime).includes("mp4");
+                        const rawBlob = new Blob(recordedChunks, { type: isMp4 ? "video/mp4" : "video/webm" });
+                        const finalBlob = isMp4 ? rawBlob : await patchWebmDuration(rawBlob, durationMs);
+
+                        const url = URL.createObjectURL(finalBlob);
+                        const a = document.createElement("a");
+                        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+                        a.href = url;
+                        a.download = "JeliFoto-" + stamp + (isMp4 ? ".mp4" : ".webm");
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+                        if (recordStream) {
+                            recordStream.getTracks().forEach((t) => t.stop());
+                            recordStream = null;
+                        }
+                        showToast("Video rekaman selesai diunduh (" + (isMp4 ? "MP4" : "WebM") + ", durasi " + (durationMs / 1000).toFixed(1) + " dtk)!");
+                    };
+
+                    isRecording = true;
+                    recordStartTime = performance.now();
+                    drawRecordFrame();
+                    mediaRecorder.start(250);
+
+                    document.getElementById("recDot").style.background = "#16A34A";
+                    document.getElementById("textRecordApp").textContent = "Stop Rekam";
+                    showToast("Merekam kanvas jeli & suara... Klik 'Stop Rekam' jika selesai.");
+                } catch (_) {
+                    isRecording = false;
+                    showToast("Browser tidak mendukung perekaman video langsung.");
+                }
+            });
+
+            // --- Toast Notification ---
+            let toastTimer = null;
+            function showToast(msg) {
+                if (!toastBox) return;
+                toastBox.textContent = msg;
+                toastBox.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.remove("show");
+                }, 3200);
+            }
+
+            // --- Responsive Canvas Resize ---
+            let lastResizeW = 0;
+            let lastResizeH = 0;
+            function handleResize(forceRebuild) {
+                const cw = container.clientWidth || 600;
+                const ch = container.clientHeight || 500;
+                if (!forceRebuild && Math.abs(cw - lastResizeW) < 4 && Math.abs(ch - lastResizeH) < 4) {
+                    return;
+                }
+                lastResizeW = cw;
+                lastResizeH = ch;
+
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                glCanvas.width = Math.round(cw * dpr);
+                glCanvas.height = Math.round(ch * dpr);
+                hudCanvas.width = Math.round(cw * dpr);
+                hudCanvas.height = Math.round(ch * dpr);
+
+                const oldRect = { ...state.imageRect };
+                const iw = activeImage ? (activeImage.naturalWidth || activeImage.width || 512) : 512;
+                const ih = activeImage ? (activeImage.naturalHeight || activeImage.height || 512) : 512;
+                fitImageToContainer(iw, ih);
+
+                if (oldRect.w > 0 && oldRect.h > 0 && origX.length === nodeCount) {
+                    const sx = state.imageRect.w / oldRect.w;
+                    const sy = state.imageRect.h / oldRect.h;
+                    for (let i = 0; i < nodeCount; i++) {
+                        const dx = posX[i] - origX[i];
+                        const dy = posY[i] - origY[i];
+                        const nu = (origX[i] - oldRect.x) / oldRect.w;
+                        const nv = (origY[i] - oldRect.y) / oldRect.h;
+                        origX[i] = state.imageRect.x + nu * state.imageRect.w;
+                        origY[i] = state.imageRect.y + nv * state.imageRect.h;
+                        posX[i] = origX[i] + dx * sx;
+                        posY[i] = origY[i] + dy * sy;
+                    }
+                    for (let s = 0; s < springCount; s++) {
+                        const a = springA[s];
+                        const b = springB[s];
+                        springRest[s] = Math.hypot(origX[b] - origX[a], origY[b] - origY[a]);
+                    }
+                } else {
+                    rebuildMesh(false);
+                }
+                state.dirtyRender = true;
+            }
+
+            window.addEventListener("resize", () => handleResize(false));
+
+            // --- Animation Loop & Auto-Downgrade Anti-Lag (> 200x200) ---
+            let frameCounter = 0;
+            let lastFpsTime = performance.now();
+            let currentFps = 60;
+            let lowFpsStreak = 0;
+
+            function animationLoop(now) {
+                updatePhysics();
+
+                if (state.dirtyRender || state.isPointerDown || !state.isSleeping || state.slapRipple || state.whipTrail.length > 0) {
+                    renderScene();
+                    state.dirtyRender = false;
+                }
+
+                frameCounter++;
+                if (now - lastFpsTime >= 500) {
+                    currentFps = Math.round((frameCounter * 1000) / (now - lastFpsTime));
+                    frameCounter = 0;
+                    lastFpsTime = now;
+                    const modeLabel = (gl && (nodeCount <= 65535 || !!uintIndexExt)) ? "GPU" : "2D";
+                    fpsBadge.textContent = currentFps + " FPS • " + modeLabel;
+
+                    // Proteksi Anti-Lag Otomatis jika memakai resolusi ekstrem (> 200x200)
+                    if (state.gridSize > 200 && !state.isSleeping) {
+                        if (currentFps < 22) {
+                            lowFpsStreak++;
+                            if (lowFpsStreak >= 3) {
+                                lowFpsStreak = 0;
+                                setMeshGridSize(48, true);
+                                showToast("Terdeteksi lag pada resolusi ekstrem! Resolusi otomatis diturunkan ke standar (48×48).");
+                            }
+                        } else {
+                            lowFpsStreak = 0;
+                        }
+                    } else {
+                        lowFpsStreak = 0;
+                    }
+                }
+
+                requestAnimationFrame(animationLoop);
+            }
+
+            // --- Initialization ---
+            window.addEventListener("load", async () => {
+                initWebGL();
+                handleResize(true);
+
+                let initialData = null;
+                try {
+                    const embeddedTag = document.getElementById("embeddedStateData");
+                    if (embeddedTag && embeddedTag.textContent && embeddedTag.textContent.trim() !== "null") {
+                        initialData = JSON.parse(embeddedTag.textContent);
+                    }
+                } catch (_) {}
+
+                if (!initialData) {
+                    try {
+                        const rawSaved = localStorage.getItem("jelifoto_autosave_v1");
+                        if (rawSaved) initialData = JSON.parse(rawSaved);
+                    } catch (_) {}
+                }
+
+                if (initialData) {
+                    restoreFromObject(initialData);
+                } else {
+                    loadPreset("pudding");
+                }
+
+                await renderGallerySlots();
+                requestAnimationFrame(animationLoop);
+            });
+        })();
+    </script>
+</body>
+</html>
